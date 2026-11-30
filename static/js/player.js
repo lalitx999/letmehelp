@@ -1,8 +1,8 @@
 // Player: ฝัง YouTube (Unlisted) แบบป้องกันลิงก์ — แนวเดียวกับหน้าเรียนของ ryu
 // - ซ่อนปุ่มของ YouTube (controls=0, ปิดคีย์ลัด/ปุ่มเต็มจอ/วิดีโอแนะนำ) ตัว iframe ไม่รับเมาส์ มีแผ่นใสทับ
 //   นักเรียนจึงกดโลโก้/ชื่อคลิป/แชร์/คลิกขวา "คัดลอก URL" ของ YouTube ไม่ได้ ใช้แถบปุ่มของเราแทน
-// - iPhone/iPad ไม่ยอมเริ่มเล่นจากปุ่มของเรา ครั้งแรกต้องแตะที่ตัววิดีโอ: เปิดเฉพาะกลางจอให้แตะทะลุ
-//   (หัว/ท้ายวิดีโอที่มีชื่อคลิปและโลโก้ยังมีแผ่นกันอยู่) พอเล่นแล้วปิดกลับทันที
+// - เริ่มด้วยปุ่มเล่นของเราทุกอุปกรณ์ (iPad/iPhone รุ่นใหม่เล่นจากปุ่มเราได้) ถ้ากดแล้ว 1.8 วินาทียังไม่เล่น
+//   ค่อยเปิดกลางจอให้แตะทะลุถึงตัววิดีโอ (หัว/ท้ายที่มีชื่อคลิปและโลโก้ยังมีแผ่นกันอยู่) พอเล่นแล้วปิดกลับทันที
 // - เริ่มเล่นที่ตำแหน่งที่เรียนค้าง (server คำนวณถอย 10 วินาทีให้แล้ว → data-start)
 // - รายงานตำแหน่ง + เวลาที่ดูจริงทุก 10 วินาทีขณะเล่น (Ajax) และตอน pause/จบ/ปิดหน้า
 // หมายเหตุ: กันนักเรียนทั่วไปได้ แต่ไม่ใช่การเข้ารหัส — คนที่เปิด DevTools เป็นยังหา video id ได้
@@ -19,7 +19,6 @@
     nextUrl: root.dataset.nextUrl,
   };
   const stage = $("pl-stage");
-  const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
   let player = null;
   let ready = false;
@@ -70,14 +69,13 @@
   function tapThrough(on) {
     root.classList.toggle("tap-through", on);
     $("pl-taphint").hidden = !on;
-    $("pl-bigplay").hidden = on;
   }
 
   function showPlaying(playing) {
     setIcon($("pl-play"), playing ? "pause-fill" : "play-fill");
     $("pl-play").setAttribute("aria-label", playing ? "หยุด" : "เล่น");
     root.classList.toggle("is-playing", playing);
-    if (!root.classList.contains("tap-through")) $("pl-bigplay").hidden = playing;
+    $("pl-bigplay").hidden = playing;
   }
 
   function onStateChange(e) {
@@ -224,7 +222,6 @@
           range.max = Math.floor(d);
           $("pl-dur").textContent = fmt(d);
           $("pl-cur").textContent = fmt(cfg.start);
-          if (isIOS) tapThrough(true);
           if (cfg.start > 0) LMH.toast("เรียนต่อจากนาทีที่ " + fmt(cfg.start) + " (ย้อนให้ 10 วินาที)", "info");
         },
         onStateChange: onStateChange,
