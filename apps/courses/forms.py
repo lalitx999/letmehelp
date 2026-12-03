@@ -23,7 +23,7 @@ class CourseForm(_Bootstrap, forms.ModelForm):
         # เรียงให้ช่องที่เกี่ยวกันอยู่คู่กันในฟอร์ม 2 คอลัมน์: หมวด|slug · ราคา|ราคาโปร · วันสิ้นสุดโปร|อายุคอร์ส
         fields = [
             "title", "subtitle", "category", "slug", "description",
-            "price", "promo_price", "promo_ends_on", "access_days", "thumbnail", "cover_url", "book_url", "is_published", "is_featured",
+            "price", "promo_price", "promo_ends_on", "access_days", "total_hours", "thumbnail", "cover_url", "book_url", "is_published", "is_featured",
         ]
         widgets = {"description": forms.Textarea(attrs={"rows": 8}), "promo_ends_on": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
         labels = {"category": "หมวดคอร์ส", "slug": "ลิงก์คอร์ส (slug)"}
@@ -34,6 +34,7 @@ class CourseForm(_Bootstrap, forms.ModelForm):
         self.fields["promo_price"].help_text = "เว้นว่างถ้าไม่มีโปรโมชัน (ต้องต่ำกว่าราคาปกติ และระบุวันสิ้นสุดด้วย)"
         self.fields["promo_ends_on"].help_text = "ใช้ราคาโปรได้ถึงสิ้นวันนี้ แล้วกลับเป็นราคาปกติเอง"
         self.fields["book_url"].help_text = "ลิงก์สินค้าใน Shopee (ถ้ามี) จะแสดงปุ่ม 'สั่งซื้อหนังสือเล่ม' ในหน้าคอร์ส"
+        self.fields["total_hours"].help_text = "แสดงในหน้าคอร์ส เช่น 12 → \"12 ชั่วโมง\" · เว้นว่าง = ระบบรวมจากความยาวคลิปให้"
         self.fields["slug"].required = False
         self.fields["slug"].help_text = "ใช้ใน URL (ภาษาอังกฤษแนะนำ เช่น tgat-english) เว้นว่างเพื่อสร้างอัตโนมัติ"
         self._style()

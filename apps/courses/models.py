@@ -40,6 +40,8 @@ class Course(SoftDeleteModel):
     cover_url = models.CharField("ลิงก์รูปปก", max_length=500, blank=True)
     price = models.DecimalField("ราคา (บาท)", max_digits=9, decimal_places=2)
     access_days = models.PositiveIntegerField("อายุคอร์ส (วัน)", default=365)
+    # ชั่วโมงเรียนที่แสดงหน้าคอร์ส: ใส่เองได้ เว้นว่าง = รวมจากความยาวคลิป (ซึ่งรู้เมื่อคลิปถูกเปิดดูแล้วเท่านั้น)
+    total_hours = models.PositiveSmallIntegerField("ชั่วโมงเรียน", null=True, blank=True)
     # ราคาโปรโมชัน: ใช้ได้ถึงสิ้นวัน promo_ends_on (เวลาไทย) แล้วกลับเป็นราคาปกติเอง
     promo_price = models.DecimalField("ราคาโปรโมชัน (บาท)", max_digits=9, decimal_places=2, null=True, blank=True)
     promo_ends_on = models.DateField("โปรโมชันถึงวันที่", null=True, blank=True)

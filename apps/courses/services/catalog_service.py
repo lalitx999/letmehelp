@@ -75,7 +75,7 @@ def duplicate_course(course: Course, request) -> Course:
         slug = f"{base}-{n}"
     new = Course.objects.create(
         category=course.category, title=f"{course.title} (สำเนา)", slug=slug, subtitle=course.subtitle,
-        description=course.description, cover_url=course.cover_url, price=course.price, promo_price=course.promo_price, promo_ends_on=course.promo_ends_on, book_url=course.book_url,
+        description=course.description, thumbnail=course.thumbnail.name if course.thumbnail else "", cover_url=course.cover_url, total_hours=course.total_hours, price=course.price, promo_price=course.promo_price, promo_ends_on=course.promo_ends_on, book_url=course.book_url,
         access_days=course.access_days, is_published=False, is_featured=False,
     )
     # บททั้งหมดสร้างใน query เดียว (PostgreSQL คืน pk ให้จาก bulk_create) แล้วสร้างคลิปทั้งหมดอีก query เดียว
