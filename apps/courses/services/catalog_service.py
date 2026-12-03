@@ -175,6 +175,10 @@ def _reorder(qs, ids, what: str):
     return "จัดลำดับแล้ว"
 
 
+def reorder_courses(ids):
+    return _reorder(Course.objects.all(), ids, "คอร์ส")
+
+
 def reorder_sections(course: Course, ids):
     return _reorder(Section.objects.filter(course=course), ids, "บท")
 

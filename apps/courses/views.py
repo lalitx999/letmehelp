@@ -27,11 +27,12 @@ def course_detail(request, slug):
         raise Http404
     enrollment = get_active_enrollment(request.user, course.pk) if request.user.is_authenticated else None
     lessons = [l for s in course.sections.all() for l in s.lessons.all()]  # ใช้ข้อมูลที่ prefetch แล้ว ไม่ยิง query เพิ่ม
+    total_seconds = sum(l.duration_seconds or 0 for l in lessons)  # ความยาวคลิปเก็บจาก YouTube ตอนเปิดดูครั้งแรก
     schema = seo.graph(
-        seo.course(course, total_seconds=sum(l.duration_seconds or 0 for l in lessons), cover=course_cover(course)),
+        seo.course(course, total_seconds=total_seconds, cover=course_cover(course)),
         seo.breadcrumbs([("หน้าแรก", "/"), ("คอร์สทั้งหมด", "/courses/"), (course.title, request.path)]),
     )
     return render(
         request, "courses/detail.html",
-        {"course": course, "enrollment": enrollment, "lesson_total": len(lessons), "packages": packages_for(course), "schema": schema},
+        {"course": course, "enrollment": enrollment, "lesson_total": len(lessons), "total_seconds": total_seconds, "packages": packages_for(course), "schema": schema},
     )

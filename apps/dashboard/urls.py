@@ -29,6 +29,7 @@ urlpatterns = [
     path("sections/<int:section_id>/edit/", catalog.section_form, name="section_edit"),
     path("sections/<int:section_id>/move/<str:direction>/", catalog.section_move, name="section_move"),
     path("sections/<int:section_id>/delete/", catalog.section_delete, name="section_delete"),
+    path("courses/sort/", catalog.course_sort, name="course_sort"),
     path("courses/<int:course_id>/reorder/", catalog.course_reorder, name="course_reorder"),
     path("sections/<int:section_id>/sort/", catalog.section_sort, name="section_sort"),
     path("sections/<int:section_id>/lessons/new/", catalog.lesson_form, name="lesson_add"),

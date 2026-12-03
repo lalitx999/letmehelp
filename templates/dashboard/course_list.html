@@ -1,5 +1,5 @@
 {% extends "dashboard/base.html" %}
-{% load ui %}
+{% load static ui %}
 {% block dash_title %}คอร์ส{% endblock %}
 {% block dash_content %}
 <div class="d-flex justify-content-between align-items-end gap-2 mb-3">
@@ -7,13 +7,15 @@
 </div>
 {% url 'dashboard:course_add' as create_url %}
 {% include "dashboard/_toolbar.html" with ls=ls placeholder="ค้นหาชื่อคอร์ส" create_url=create_url create_label="สร้างคอร์ส" filters=filters_ui %}
+{% if can_sort %}<p class="small text-secondary mb-2">{% icon "info-circle" %} ลากที่ปุ่ม <span class="drag-handle is-demo" aria-hidden="true">{% icon "three-dots-vertical" %}{% icon "three-dots-vertical" %}</span> เพื่อจัดลำดับคอร์ส — บนสุดแสดงก่อนในหน้าเว็บ ระบบบันทึกให้ทันที</p>
+{% elif ls.total > 1 %}<p class="small text-secondary mb-2">{% icon "info-circle" %} อยากจัดลำดับคอร์ส? <a href="?">ล้างการค้นหา/ตัวกรอง/การเรียง</a> แล้วลากที่ปุ่มหน้าชื่อคอร์ส</p>{% endif %}
 <div class="dash-card p-0 table-responsive">
   <table class="table table-hover align-middle mb-0 table-cards">
-    <thead><tr><th style="width:36px"><input type="checkbox" class="form-check-input" data-bulk-all aria-label="เลือกทั้งหมด"></th><th>{% sort_th "title" "คอร์ส" %}</th><th class="text-end">{% sort_th "price" "ราคา" %}</th><th class="text-end">คลิป</th><th class="text-end">{% sort_th "students" "นักเรียน" %}</th><th>เผยแพร่</th><th></th></tr></thead>
-    <tbody>
+    <thead><tr><th style="width:{% if can_sort %}64px{% else %}36px{% endif %}"><input type="checkbox" class="form-check-input" data-bulk-all aria-label="เลือกทั้งหมด"></th><th>{% sort_th "title" "คอร์ส" %}</th><th class="text-end">{% sort_th "price" "ราคา" %}</th><th class="text-end">คลิป</th><th class="text-end">{% sort_th "students" "นักเรียน" %}</th><th>เผยแพร่</th><th></th></tr></thead>
+    <tbody {% if can_sort %}data-sort="courses" data-sort-url="{% url 'dashboard:course_sort' %}"{% endif %}>
     {% for c in ls.page.object_list %}{% cat_style c.category.slug as st %}
-      <tr>
-        <td class="no-label"><input type="checkbox" class="form-check-input" data-bulk-id="{{ c.pk }}" aria-label="เลือก {{ c.title }}"></td>
+      <tr {% if can_sort %}data-sort-item data-id="{{ c.pk }}"{% endif %}>
+        <td class="no-label"><span class="d-inline-flex align-items-center gap-1">{% if can_sort %}<button type="button" class="drag-handle" aria-label="ลากเพื่อย้ายคอร์ส {{ c.title }}">{% icon "three-dots-vertical" %}{% icon "three-dots-vertical" %}</button>{% endif %}<input type="checkbox" class="form-check-input" data-bulk-id="{{ c.pk }}" aria-label="เลือก {{ c.title }}"></span></td>
         <td data-label="คอร์ส" class="wrap"><a href="{% url 'dashboard:course_content' c.pk %}" class="fw-medium">{{ c.title }}</a> {% if c.is_featured %}<span class="chip is-orange">{% icon "star-fill" %} แนะนำ</span>{% endif %}<div class="small text-secondary">{{ c.category.name }} · {{ c.access_days }} วัน</div></td>
         <td data-label="ราคา" class="text-end">{% if c.promo_active %}<s class="text-secondary small">฿{{ c.price|floatformat:"-2g" }}</s> {% endif %}฿{{ c.current_price|floatformat:"-2g" }}{% if c.promo_active %}<div class="small text-secondary">โปรถึง {{ c.promo_ends_on|date:"j M y" }}</div>{% endif %}</td>
         <td data-label="คลิป" class="text-end">{{ c.lesson_count }}</td>
@@ -44,3 +46,4 @@
 </div>
 {% include "partials/_pagination.html" with page=ls.page %}
 {% endblock %}
+{% block extra_js %}{% if can_sort %}<script src="{% static 'js/dash-sort.js' %}" defer></script>{% endif %}{% endblock %}

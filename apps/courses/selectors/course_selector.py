@@ -29,7 +29,7 @@ def _published_cards():
         .select_related("category")
         .only("id", "title", "slug", "subtitle", "thumbnail", "cover_url", "price", "promo_price", "promo_ends_on", "access_days", "category__name", "category__slug")
         .annotate(lesson_count=Count("sections__lessons", filter=_ALIVE_LESSON, distinct=True), first_video_id=_FIRST_VIDEO)
-        .order_by("-created_at", "id")
+        .order_by("order", "-created_at", "id")
     )
 
 
@@ -82,7 +82,7 @@ def dashboard_course_list():
 
     return (
         Course.objects.select_related("category")
-        .only("id", "title", "slug", "price", "promo_price", "promo_ends_on", "access_days", "is_published", "is_featured", "created_at", "category__name", "category__slug")
+        .only("id", "title", "slug", "price", "promo_price", "promo_ends_on", "access_days", "is_published", "is_featured", "order", "created_at", "category__name", "category__slug")
         .annotate(
             student_count=Count("enrollments", filter=Q(enrollments__status="active", enrollments__expires_at__gt=timezone.now()), distinct=True),
             lesson_count=Count("sections__lessons", filter=_ALIVE_LESSON, distinct=True),
@@ -100,7 +100,7 @@ def free_preview_lessons():
             "section__title", "section__course__id", "section__course__title", "section__course__slug",
             "section__course__category__name", "section__course__category__slug",
         )
-        .order_by("section__course__created_at", "section__order", "order")
+        .order_by("section__course__order", "section__course__created_at", "section__order", "order")
     )
     groups = {}
     for lesson in rows:

@@ -52,11 +52,13 @@ def course_list(request):
         request, course_selector.dashboard_course_list(),
         search=("title", "slug", "subtitle"),
         filters={"category": "category_id", "status": status},
-        sorts={"created": ("created_at",), "title": ("title",), "price": ("price",), "students": ("student_count",)},
-        default_sort="-created",
+        sorts={"order": ("order", "-created_at"), "created": ("created_at",), "title": ("title",), "price": ("price",), "students": ("student_count",)},
+        default_sort="order",
     )
     return render(request, "dashboard/course_list.html", {
         "ls": ls,
+        # ลากจัดลำดับได้เมื่อเห็นคอร์สครบทุกตัวตามลำดับจริง (ไม่ค้นหา/กรอง/เรียงแบบอื่น และอยู่หน้าเดียว)
+        "can_sort": not ls.q and not ls.filters and ls.sort == "order" and ls.page.paginator.num_pages == 1,
         "filters_ui": [
             ("category", "หมวด", list(Category.objects.values_list("id", "name"))),
             ("status", "สถานะ", [("published", "เผยแพร่"), ("draft", "ฉบับร่าง")]),
@@ -154,6 +156,13 @@ def course_reorder(request, course_id):
         section = get_object_or_404(Section, pk=body.get("parent"), course=course)
         return svc.reorder_lessons(section, body.get("ids") or [])
     raise ActionError("คำสั่งไม่ถูกต้อง")
+
+
+@json_action
+def course_sort(request):
+    """ลากวางลำดับคอร์ส: {"kind": "courses", "ids": [...]}"""
+    body = json.loads(request.body or "{}")
+    return svc.reorder_courses(body.get("ids") or [])
 
 
 @json_action

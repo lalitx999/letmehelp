@@ -47,11 +47,13 @@ class Course(SoftDeleteModel):
     book_url = models.URLField("ลิงก์ซื้อหนังสือเล่ม (Shopee)", max_length=500, blank=True)
     is_published = models.BooleanField("เผยแพร่", default=False)
     is_featured = models.BooleanField("แนะนำหน้าแรก", default=False)
+    # ลำดับที่แสดงบนเว็บ (น้อย = ก่อน) จัดได้ด้วยการลากในหน้า "คอร์ส" ของหลังบ้าน
+    order = models.PositiveSmallIntegerField("ลำดับ", default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ["-created_at"]
+        ordering = ["order", "-created_at"]
         indexes = [models.Index(fields=["is_published", "-created_at"])]
 
     def __str__(self):
@@ -72,6 +74,10 @@ class Course(SoftDeleteModel):
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.title, allow_unicode=True)
+        # คอร์สใหม่ไปต่อท้ายรายการ (ไม่แทรกขึ้นบนสุด)
+        if self._state.adding and not self.order:
+            last = Course.all_objects.aggregate(m=models.Max("order"))["m"] or 0
+            self.order = last + 1
         super().save(*args, **kwargs)
 
 

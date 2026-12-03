@@ -13,6 +13,15 @@ def hms(seconds):
 
 
 @register.filter
+def total_hours(seconds):
+    """ความยาวรวมแบบอ่านง่ายสำหรับหน้าคอร์ส: ปัดเป็นชั่วโมง (ต่ำกว่า 1 ชม. แสดงเป็นนาที)"""
+    seconds = int(seconds or 0)
+    if seconds < 3600:
+        return f"{max(1, round(seconds / 60))} นาที"
+    return f"{int(seconds / 3600 + 0.5)} ชั่วโมง"
+
+
+@register.filter
 def hours_minutes(seconds):
     seconds = int(seconds or 0)
     if seconds < 60:

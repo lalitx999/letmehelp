@@ -260,7 +260,8 @@ class NoteAndPreviewTests(BaseCase):
         self.assertEqual(r.status_code, 302)
         self.assertIn("/accounts/login/", r["Location"])
         r = self.client.get(reverse("core:free_trial"))
-        self.assertContains(r, "L2")
+        self.assertContains(r, reverse("learning:player_lesson", args=["c", l2.pk]))
+        self.assertContains(r, "ทดลองเรียนฟรี</span>")
         self.assertEqual(self.client.get(reverse("core:guide")).status_code, 200)
 
     def test_study_stats_longest_streak(self):
@@ -363,6 +364,30 @@ class SeoAeoTests(BaseCase):
 
     def test_sitemap_lists_about(self):
         self.assertContains(self.client.get("/sitemap.xml"), "/about/")
+
+
+class CourseOrderTests(BaseCase):
+    """ลำดับคอร์ส: คอร์สใหม่ต่อท้าย · แอดมินลากจัดลำดับได้ · หน้าเว็บเรียงตามลำดับนั้น"""
+
+    def test_new_course_goes_last_and_admin_can_reorder(self):
+        c2 = Course.objects.create(category=self.course.category, title="C2", slug="c2", price=1, is_published=True)
+        self.assertGreater(c2.order, self.course.order)
+        admin = User.objects.create_user("a@x.com", "pw-12345678", full_name="A", phone="0822222222", is_staff=True)
+        self.client.force_login(admin)
+        r = self.client.get(reverse("dashboard:course_list"))
+        self.assertContains(r, 'data-sort="courses"')
+        r = self.client.post(reverse("dashboard:course_sort"), {"kind": "courses", "ids": [c2.pk, self.course.pk]}, content_type="application/json")
+        self.assertEqual(r.status_code, 200)
+        r = self.client.get(reverse("courses:list"))
+        html = r.content.decode()
+        self.assertLess(html.index("/courses/c2/"), html.index("/courses/c/"))
+
+    def test_reorder_rejects_partial_list(self):
+        Course.objects.create(category=self.course.category, title="C2", slug="c2", price=1)
+        admin = User.objects.create_user("a@x.com", "pw-12345678", full_name="A", phone="0822222222", is_staff=True)
+        self.client.force_login(admin)
+        r = self.client.post(reverse("dashboard:course_sort"), {"ids": [self.course.pk]}, content_type="application/json")
+        self.assertNotEqual(r.json().get("ok"), True)
 
 
 class ReferrerPolicyTests(BaseCase):

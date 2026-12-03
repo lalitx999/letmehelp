@@ -18,9 +18,9 @@
         <h1>{{ course.title }}</h1>
         {% if course.subtitle %}<p class="lead-s">{{ course.subtitle }}</p>{% endif %}
         <div class="fact-row">
-          <div class="tile-n glass"><b>{{ course.access_days }} วัน</b><span>อายุการเรียน</span></div>
-          <div class="tile-n glass"><b>{{ lesson_total }} คลิป</b><span>{{ course.sections.all|length }} บท</span></div>
-          <div class="tile-n glass"><b>ไม่จำกัด</b><span>ดูซ้ำได้ทุกอุปกรณ์</span></div>
+          <div class="tile-n glass">{% if total_seconds %}<b>{{ total_seconds|total_hours }}</b><span>เนื้อหา {{ lesson_total }} คลิป</span>{% else %}<b>{{ lesson_total }} คลิป</b><span>เนื้อหาทั้งหมด</span>{% endif %}</div>
+          <div class="tile-n glass"><b>ทวนได้ไม่จำกัด</b><span>ดูซ้ำได้ทุกอุปกรณ์</span></div>
+          <div class="tile-n glass"><b>อายุคอร์ส {{ course.access_days|package_days }}</b><span>นับจากวันที่เปิดสิทธิ์</span></div>
         </div>
         <div class="hero-buy">
           <div class="d-flex flex-wrap align-items-center gap-2">
