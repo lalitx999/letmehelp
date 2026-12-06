@@ -1,0 +1,33 @@
+{% extends "dashboard/base.html" %}
+{% load ui %}
+{% block dash_title %}แพ็กคู่{% endblock %}
+{% block dash_content %}
+<div class="d-flex justify-content-between align-items-end gap-2 mb-3">
+  <div><span class="lbl d-block mb-1">การสอน</span><h1 class="h3 mb-0">แพ็กคู่</h1></div>
+</div>
+<p class="small text-secondary">ขายหลายคอร์สในราคาเดียว · สลิปผ่านแล้วระบบเปิดสิทธิ์ทุกคอร์สในแพ็กพร้อมกัน (คอร์สที่นักเรียนมีอยู่แล้วจะต่ออายุให้) · แสดงในหน้าคอร์สทั้งหมดและหน้ารายละเอียดของแต่ละคอร์สในแพ็ก</p>
+{% url 'dashboard:bundle_add' as create_url %}
+{% include "dashboard/_toolbar.html" with placeholder="ค้นหาแพ็ก" create_url=create_url create_label="สร้างแพ็กคู่" modal=True %}
+<div class="dash-card p-0 table-responsive">
+  <table class="table table-hover align-middle mb-0 table-cards">
+    <thead><tr><th>ชื่อแพ็ก</th><th class="text-end">{% sort_th "price" "ราคา" %}</th><th class="text-end">ซื้อแยก</th><th class="text-end">{% sort_th "sold" "ขายแล้ว" %}</th><th>สถานะ</th><th></th></tr></thead>
+    <tbody>
+    {% for b in ls.page.object_list %}
+      <tr>
+        <td data-label="แพ็ก" class="wrap"><span class="fw-medium">{{ b.title }}</span><div class="small text-secondary">{% for c in b.course_list %}{{ c.title }}{% if not forloop.last %} + {% endif %}{% endfor %} · {{ b.access_days|package_days }}</div></td>
+        <td data-label="ราคา" class="text-end fw-semibold">฿{{ b.price|floatformat:"-2g" }}</td>
+        <td data-label="ซื้อแยก" class="text-end small">฿{{ b.separate_total|floatformat:"-2g" }}{% if b.savings %}<div class="text-success">ประหยัด ฿{{ b.savings|floatformat:"-2g" }}</div>{% endif %}</td>
+        <td data-label="ขายแล้ว" class="text-end">{{ b.sold }}</td>
+        <td data-label="สถานะ"><button class="chip {% if b.is_published %}is-green{% endif %} border-0" data-post-url="{% url 'dashboard:bundle_toggle' b.pk %}" title="กดเพื่อสลับ">{% if b.is_published %}{% icon "check-circle-fill" %} เปิดขาย{% else %}{% icon "eye-slash" %} ปิดขาย{% endif %}</button></td>
+        <td class="row-actions-cell text-end"><span class="row-actions">
+          {% if b.is_published %}<a class="btn btn-sm btn-outline-secondary" href="{{ b.get_absolute_url }}" target="_blank" rel="noopener" aria-label="ดูหน้าเว็บ">{% icon "box-arrow-up-right" %}</a>{% endif %}
+          <button class="btn btn-sm btn-outline-secondary" data-modal-url="{% url 'dashboard:bundle_edit' b.pk %}" aria-label="แก้ไข">{% icon "pencil-square" %}</button>
+          <button class="btn btn-sm btn-outline-danger" data-post-url="{% url 'dashboard:bundle_delete' b.pk %}" data-confirm="ย้ายแพ็ก “{{ b.title }}” ไปถังขยะ? (คนที่ซื้อแล้วยังเรียนได้ตามปกติ)" data-danger aria-label="ลบ">{% icon "trash3" %}</button>
+        </span></td>
+      </tr>
+    {% empty %}<tr><td colspan="6">{% include "dashboard/_empty.html" with text="ยังไม่มีแพ็กคู่" hint="กดสร้างแพ็กคู่ แล้วเลือกคอร์สอย่างน้อย 2 คอร์ส" icon="box-seam" %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "partials/_pagination.html" with page=ls.page %}
+{% endblock %}

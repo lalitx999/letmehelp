@@ -74,7 +74,7 @@
     {% with top=s.by_course.0.revenue %}
     {% for r in s.by_course %}
     <div class="b-bar">
-      <div class="d-flex justify-content-between gap-3 small mb-1"><span class="fw-medium text-truncate">{{ r.course__title }}</span><span class="fw-semibold text-nowrap">฿{{ r.revenue|floatformat:"0g" }}</span></div>
+      <div class="d-flex justify-content-between gap-3 small mb-1"><span class="fw-medium text-truncate">{{ r.item }}</span><span class="fw-semibold text-nowrap">฿{{ r.revenue|floatformat:"0g" }}</span></div>
       <div class="b-track"><i style="width: {% widthratio r.revenue top 100 %}%"></i></div>
       <div class="small text-secondary mt-1">{{ r.orders }} ออเดอร์</div>
     </div>

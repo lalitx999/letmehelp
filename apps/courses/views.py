@@ -17,6 +17,7 @@ def course_list(request):
         request,
         "courses/list.html",
         {"page": page, "categories": course_selector.list_categories(), "active_category": category,
+         "bundles": course_selector.published_bundles(category) if page.number == 1 else [],
          "schema": seo.graph(seo.item_list(page.object_list), seo.breadcrumbs([("หน้าแรก", "/"), ("คอร์สทั้งหมด", request.path)]))},
     )
 
@@ -35,5 +36,14 @@ def course_detail(request, slug):
     )
     return render(
         request, "courses/detail.html",
-        {"course": course, "enrollment": enrollment, "lesson_total": len(lessons), "total_seconds": total_seconds, "packages": packages_for(course), "schema": schema},
+        {"course": course, "enrollment": enrollment, "lesson_total": len(lessons), "total_seconds": total_seconds, "packages": packages_for(course), "schema": schema,
+         "bundles": course_selector.bundles_with_course(course.pk)},
     )
+
+
+def bundle_detail(request, slug):
+    bundle = course_selector.get_published_bundle(slug)
+    if bundle is None:
+        raise Http404
+    schema = seo.graph(seo.breadcrumbs([("หน้าแรก", "/"), ("คอร์สทั้งหมด", "/courses/"), (bundle.title, request.path)]))
+    return render(request, "courses/bundle.html", {"bundle": bundle, "courses": bundle.course_list(), "schema": schema})

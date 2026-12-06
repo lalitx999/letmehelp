@@ -8,7 +8,7 @@ from apps.payments.models import Order, PaymentSlip
 
 
 def get_user_order(user, order_id):
-    return Order.objects.select_related("course").filter(pk=order_id, user=user).first()
+    return Order.objects.select_related("course", "bundle").filter(pk=order_id, user=user).first()
 
 
 def latest_slip_status(order):
@@ -16,11 +16,11 @@ def latest_slip_status(order):
 
 
 def slips_for_review(status=None):
-    qs = PaymentSlip.objects.select_related("order__user", "order__course").only(
+    qs = PaymentSlip.objects.select_related("order__user", "order__course", "order__bundle").only(
         "id", "status", "reason", "created_at", "verified_amount", "trans_ref",
         "order__id", "order__amount", "order__status", "order__is_renewal",
         "order__user__full_name", "order__user__email", "order__user__phone",
-        "order__course__title",
+        "order__course__title", "order__bundle__title",
     )
     if status:
         qs = qs.filter(status=status)
@@ -56,16 +56,18 @@ def sales_by_course(date_from=None, date_to=None):
     if date_to:
         qs = qs.filter(paid_at__date__lte=date_to)
     return list(
-        qs.values("course__title").annotate(revenue=Sum("amount"), orders=Count("id")).order_by("-revenue")
+        # แพ็กคู่นับแยกเป็นรายการของตัวเอง (ชื่อแพ็ก) ไม่ปนกับคอร์สแรกในแพ็ก
+        qs.annotate(item=Coalesce("bundle__title", "course__title")).values("item")
+        .annotate(revenue=Sum("amount"), orders=Count("id")).order_by("-revenue")
     )
 
 
 def paid_orders_for_export(date_from=None, date_to=None):
     qs = (
         Order.objects.filter(status=Order.Status.PAID)
-        .select_related("user", "course")
+        .annotate(item=Coalesce("bundle__title", "course__title"))
         .values_list(
-            "id", "paid_at", "user__full_name", "user__email", "user__phone", "course__title", "amount", "is_renewal"
+            "id", "paid_at", "user__full_name", "user__email", "user__phone", "item", "amount", "is_renewal"
         )
         .order_by("-paid_at")
     )
@@ -77,9 +79,9 @@ def paid_orders_for_export(date_from=None, date_to=None):
 
 
 def orders_qs():
-    return Order.objects.select_related("user", "course").only(
+    return Order.objects.select_related("user", "course", "bundle").only(
         "id", "status", "source", "amount", "duration_days", "package_label", "is_renewal", "created_at", "paid_at", "note",
-        "user__id", "user__full_name", "user__email", "user__phone", "course__id", "course__title",
+        "user__id", "user__full_name", "user__email", "user__phone", "course__id", "course__title", "bundle__id", "bundle__title",
     )
 
 
@@ -89,7 +91,7 @@ def order_status_counts():
 
 def get_order_detail(order_id):
     order = (
-        Order.objects.select_related("user", "course", "created_by").prefetch_related("slips__reviewed_by").filter(pk=order_id).first()
+        Order.objects.select_related("user", "course", "bundle", "created_by").prefetch_related("slips__reviewed_by").filter(pk=order_id).first()
     )
     return order
 

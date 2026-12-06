@@ -1,7 +1,7 @@
 from django import forms
 from django.utils.text import slugify
 
-from .models import Category, Course, CoursePackage, Lesson, LessonAttachment, Section
+from .models import Bundle, Category, Course, CoursePackage, Lesson, LessonAttachment, Section
 from .services.youtube import extract_youtube_id
 
 
@@ -192,3 +192,49 @@ class CategoryForm(_Bootstrap, forms.ModelForm):
         if Category.all_objects.filter(slug=slug).exclude(pk=self.instance.pk).exists():
             raise forms.ValidationError("slug นี้ถูกใช้แล้ว (อาจอยู่ในถังขยะ)")
         return slug
+
+
+class BundleForm(_Bootstrap, forms.ModelForm):
+    class Meta:
+        model = Bundle
+        fields = ["title", "subtitle", "courses", "slug", "price", "access_days", "thumbnail", "is_published"]
+        widgets = {"courses": forms.CheckboxSelectMultiple}
+        labels = {"slug": "ลิงก์แพ็ก (slug)"}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["courses"].queryset = Course.objects.only("id", "title").order_by("order", "id")
+        self.fields["courses"].help_text = "เลือกอย่างน้อย 2 คอร์ส · สลิปผ่านแล้วเปิดสิทธิ์ทุกคอร์สพร้อมกัน (คอร์สที่มีอยู่แล้วจะต่ออายุให้)"
+        self.fields["price"].help_text = "หน้าเว็บคำนวณ \"ประหยัด ฿...\" ให้เอง เทียบกับราคารวมถ้าซื้อแยก (ใช้ราคาโปรถ้ายังไม่หมดเขต)"
+        self.fields["access_days"].help_text = "อายุของทุกคอร์สในแพ็ก เช่น 365 = 1 ปี"
+        self.fields["thumbnail"].help_text = "ไม่ใส่ = ใช้โปสเตอร์ของคอร์สในแพ็กวางคู่กัน"
+        self.fields["slug"].required = False
+        self.fields["slug"].help_text = "ใช้ใน URL เช่น tgat-a-level เว้นว่างเพื่อสร้างอัตโนมัติ"
+        self._style()
+        self.fields["courses"].widget.attrs["class"] = "form-check-input"
+
+    def clean_slug(self):
+        slug = self.cleaned_data.get("slug") or slugify(self.cleaned_data.get("title", ""), allow_unicode=True)
+        if not slug:
+            raise forms.ValidationError("ระบุ slug")
+        if Bundle.all_objects.filter(slug=slug).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError("slug นี้ถูกใช้แล้ว (อาจอยู่ในถังขยะ) กรุณาระบุเอง")
+        return slug
+
+    def clean_courses(self):
+        courses = self.cleaned_data["courses"]
+        if len(courses) < 2:
+            raise forms.ValidationError("แพ็กต้องมีอย่างน้อย 2 คอร์ส")
+        return courses
+
+    def clean_price(self):
+        price = self.cleaned_data["price"]
+        if price <= 0:
+            raise forms.ValidationError("ราคาต้องมากกว่า 0")
+        return price
+
+    def clean_access_days(self):
+        days = self.cleaned_data["access_days"]
+        if days < 1:
+            raise forms.ValidationError("อายุคอร์สต้องอย่างน้อย 1 วัน")
+        return days

@@ -27,8 +27,8 @@
       {% for o in waiting_orders %}
       <div class="state {% if o.status == 'rejected' %}bad{% else %}info{% endif %} mb-3 align-items-center">
         {% if o.status == 'rejected' %}{% icon "x-circle-fill" %}{% else %}{% icon "hourglass-split" %}{% endif %}
-        <div class="flex-grow-1"><b>{{ o.course.title }}</b> — {{ o.get_status_display }}</div>
-        <a class="btn btn-sm btn-dark" href="{% url 'payments:checkout' o.course.slug %}">{% if o.status == 'rejected' %}ส่งสลิปใหม่{% else %}ดูสถานะ{% endif %}</a>
+        <div class="flex-grow-1"><b>{{ o.title }}</b> — {{ o.get_status_display }}</div>
+        <a class="btn btn-sm btn-dark" href="{{ o.checkout_url }}">{% if o.status == 'rejected' %}ส่งสลิปใหม่{% else %}ดูสถานะ{% endif %}</a>
       </div>
       {% endfor %}
 

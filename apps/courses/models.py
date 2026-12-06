@@ -83,6 +83,52 @@ class Course(SoftDeleteModel):
         super().save(*args, **kwargs)
 
 
+class Bundle(SoftDeleteModel):
+    """แพ็กคู่/แพ็กรวม: ซื้อครั้งเดียวได้หลายคอร์ส สลิปผ่านแล้วเปิดสิทธิ์ทุกคอร์สพร้อมกัน
+    คอร์สที่นักเรียนมีอยู่แล้วจะต่ออายุให้ (นับต่อจากวันหมดอายุเดิม)"""
+
+    title = models.CharField("ชื่อแพ็ก", max_length=160)
+    slug = models.SlugField(unique=True, allow_unicode=True, max_length=180)
+    subtitle = models.CharField("คำโปรย", max_length=220, blank=True)
+    courses = models.ManyToManyField(Course, related_name="bundles", verbose_name="คอร์สในแพ็ก")
+    price = models.DecimalField("ราคาแพ็ก (บาท)", max_digits=9, decimal_places=2)
+    access_days = models.PositiveIntegerField("อายุคอร์ส (วัน)", default=365)
+    thumbnail = models.ImageField("รูปโปสเตอร์แพ็ก", upload_to="bundles/", blank=True)
+    is_published = models.BooleanField("เปิดขาย", default=False)
+    order = models.PositiveSmallIntegerField("ลำดับ", default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["order", "-created_at"]
+
+    def __str__(self):
+        return self.title
+
+    def get_absolute_url(self):
+        return reverse("courses:bundle", kwargs={"slug": self.slug})
+
+    def course_list(self):
+        """คอร์สในแพ็ก (ไม่รวมที่อยู่ในถังขยะ) เรียงตามลำดับคอร์ส — ใช้ prefetch ถ้ามี"""
+        return sorted((c for c in self.courses.all() if c.deleted_at is None), key=lambda c: (c.order, c.pk))
+
+    @property
+    def separate_total(self):
+        """ราคารวมถ้าซื้อแยกทีละคอร์ส ณ วันนี้ (ใช้ราคาโปรถ้ายังไม่หมดเขต)"""
+        return sum((c.current_price for c in self.course_list()), 0)
+
+    @property
+    def savings(self):
+        return max(self.separate_total - self.price, 0)
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.title, allow_unicode=True)
+        if self._state.adding and not self.order:
+            self.order = (Bundle.all_objects.aggregate(m=models.Max("order"))["m"] or 0) + 1
+        super().save(*args, **kwargs)
+
+
 class CoursePackage(models.Model):
     """แพ็กเกจราคาเพิ่มเติมของคอร์ส (เช่น 6 เดือน / 1 ปี / ตลอดชีพ)
     แพ็กเกจหลักคือ Course.price + Course.access_days — แพ็กเกจเหล่านี้เป็นตัวเลือกเสริม"""

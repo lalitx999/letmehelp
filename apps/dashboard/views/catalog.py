@@ -7,8 +7,8 @@ from django.urls import reverse
 
 from apps.core.decorators import staff_required
 from apps.core.exceptions import ActionError
-from apps.courses.forms import AttachmentForm, CategoryForm, CourseForm, LessonForm, PackageForm, SectionForm
-from apps.courses.models import Category, Course, CoursePackage, Lesson, LessonAttachment, Section
+from apps.courses.forms import AttachmentForm, BundleForm, CategoryForm, CourseForm, LessonForm, PackageForm, SectionForm
+from apps.courses.models import Bundle, Category, Course, CoursePackage, Lesson, LessonAttachment, Section
 from apps.courses.selectors import course_selector
 from apps.courses.services import catalog_service as svc
 from apps.dashboard.crud import json_action, modal_form
@@ -40,6 +40,36 @@ def category_toggle(request, category_id):
 @json_action
 def category_delete(request, category_id):
     return svc.delete_category(get_object_or_404(Category, pk=category_id), request)
+
+
+# ---------- แพ็กคู่ ----------
+@staff_required
+def bundle_list(request):
+    from django.db.models import Prefetch
+
+    qs = Bundle.objects.prefetch_related(Prefetch("courses", queryset=Course.objects.only("id", "title", "price", "promo_price", "promo_ends_on", "order", "deleted_at"))).annotate(
+        sold=Count("orders", filter=Q(orders__status="paid"))
+    )
+    ls = paginate(request, qs, search=("title", "slug"), sorts={"order": ("order", "-created_at"), "price": ("price",), "sold": ("sold",)}, default_sort="order", per_page=50)
+    return render(request, "dashboard/bundle_list.html", {"ls": ls})
+
+
+@staff_required
+def bundle_form(request, bundle_id=None):
+    bundle = get_object_or_404(Bundle, pk=bundle_id) if bundle_id else None
+    form = BundleForm(request.POST or None, request.FILES or None, instance=bundle)
+    return modal_form(request, form, save=lambda f: svc.save_bundle(f, request),
+                      title="แก้ไขแพ็กคู่" if bundle else "สร้างแพ็กคู่", ok_message="บันทึกแพ็กแล้ว", back=reverse("dashboard:bundle_list"))
+
+
+@json_action
+def bundle_toggle(request, bundle_id):
+    return svc.toggle_bundle(get_object_or_404(Bundle, pk=bundle_id), request)
+
+
+@json_action
+def bundle_delete(request, bundle_id):
+    return svc.delete_bundle(get_object_or_404(Bundle, pk=bundle_id), request)
 
 
 # ---------- คอร์ส ----------

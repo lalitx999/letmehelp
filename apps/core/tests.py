@@ -206,7 +206,7 @@ class AccessControlTests(BaseCase):
     def test_list_query_counts_are_constant(self):
         for i in range(5):
             Course.objects.create(category=self.course.category, title=f"x{i}", slug=f"x{i}", price=1, is_published=True)
-        with self.assertNumQueries(3):  # count + categories + courses (ไม่ขึ้นกับจำนวนคอร์ส)
+        with self.assertNumQueries(4):  # count + categories + bundles + courses (ไม่ขึ้นกับจำนวนคอร์ส)
             self.client.get(reverse("courses:list"))
 
 
@@ -395,3 +395,61 @@ class ReferrerPolicyTests(BaseCase):
         """YouTube Error 153 ถ้าไม่ส่ง Referer — ต้องเป็น strict-origin-when-cross-origin ไม่ใช่ same-origin"""
         r = self.client.get(reverse("core:home"))
         self.assertEqual(r["Referrer-Policy"], "strict-origin-when-cross-origin")
+
+
+class BundleTests(BaseCase):
+    def setUp(self):
+        super().setUp()
+        from apps.courses.models import Bundle
+
+        self.course.price, self.course.access_days = Decimal("1290"), 365
+        self.course.save()
+        self.course2 = Course.objects.create(category=self.course.category, title="C2", slug="c2", price=Decimal("1790"), access_days=365, is_published=True)
+        self.bundle = Bundle.objects.create(title="แพ็กคู่", slug="pack", price=Decimal("1990"), access_days=365, is_published=True)
+        self.bundle.courses.set([self.course, self.course2])
+        self.client.force_login(self.user)
+
+    def test_savings_vs_separate_price(self):
+        self.assertEqual(self.bundle.separate_total, Decimal("3080"))
+        self.assertEqual(self.bundle.savings, Decimal("1090"))
+
+    def test_paid_bundle_grants_all_and_extends_owned(self):
+        old = enrollment_service.grant_or_extend(user=self.user, course=self.course, days=10)
+        old_exp = old.expires_at
+        r = self.client.get(reverse("payments:checkout_bundle", args=["pack"]))
+        self.assertContains(r, "แพ็กคู่")
+        self.assertContains(r, "ต่ออายุให้อีก")  # แจ้งว่ามีคอร์สหนึ่งอยู่แล้ว
+        order = Order.objects.get(bundle=self.bundle)
+        self.assertEqual(order.amount, Decimal("1990"))
+        self.assertTrue(order.is_renewal)
+        order_service.mark_paid(order_id=order.pk)
+        order_service.mark_paid(order_id=order.pk)  # เรียกซ้ำไม่ต่ออายุซ้ำ
+        e1 = Enrollment.objects.get(user=self.user, course=self.course)
+        e2 = Enrollment.objects.get(user=self.user, course=self.course2)
+        self.assertEqual(e1.expires_at, old_exp + timedelta(days=365))
+        self.assertGreater(e2.expires_at, timezone.now() + timedelta(days=364))
+
+    def test_bundle_order_separate_from_course_order(self):
+        self.client.get(reverse("payments:checkout", args=["c"]))
+        self.client.get(reverse("payments:checkout_bundle", args=["pack"]))
+        self.assertEqual(Order.objects.filter(user=self.user).count(), 2)
+        self.assertEqual(Order.objects.get(bundle__isnull=True).amount, Decimal("1290"))
+
+    def test_refund_revokes_all_bundle_courses(self):
+        self.client.get(reverse("payments:checkout_bundle", args=["pack"]))
+        order = Order.objects.get(bundle=self.bundle)
+        order_service.mark_paid(order_id=order.pk)
+        req = mock.Mock(user=self.user, META={})
+        with mock.patch("apps.core.services.audit_service.log"):
+            order_service.refund_order(Order.objects.get(pk=order.pk), req, revoke_access=True)
+        self.assertEqual(Enrollment.objects.filter(user=self.user, status=Enrollment.Status.CANCELLED).count(), 2)
+
+    def test_public_pages_show_bundle(self):
+        self.assertContains(self.client.get(reverse("courses:list")), "ประหยัด ฿1,090")
+        self.assertContains(self.client.get(reverse("courses:detail", args=["c"])), "ซื้อคู่ถูกกว่า")
+        self.assertContains(self.client.get(reverse("courses:bundle", args=["pack"])), "ซื้อแพ็กคู่นี้")
+        # คอร์สในแพ็กถูกซ่อน → ไม่ขายแพ็ก
+        self.course2.is_published = False
+        self.course2.save()
+        self.assertEqual(self.client.get(reverse("courses:bundle", args=["pack"])).status_code, 404)
+        self.assertNotContains(self.client.get(reverse("courses:list")), "ซื้อคู่ถูกกว่า")

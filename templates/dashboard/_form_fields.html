@@ -4,8 +4,10 @@
 {% for field in form.hidden_fields %}{{ field }}{% endfor %}
 {% for field in form.visible_fields %}
 {% with t=field.field.widget.input_type tag=field.field.widget.template_name %}
-<div class="{% if wide <= 3 or 'textarea' in tag or t == 'file' or t == 'url' or field.name in 'title subtitle cover_url' %}col-12{% else %}col-md-6{% endif %} {% if t == 'checkbox' %}form-check-col{% endif %}">
-  {% if t == 'checkbox' %}
+<div class="{% if wide <= 3 or 'textarea' in tag or t == 'file' or t == 'url' or field.name in 'title subtitle cover_url courses' %}col-12{% else %}col-md-6{% endif %} {% if t == 'checkbox' and 'checkbox_select' not in tag %}form-check-col{% endif %}">
+  {% if 'checkbox_select' in tag %}
+    <label class="form-label d-block">{{ field.label }}</label><div class="check-list">{% for opt in field %}<div class="form-check">{{ opt.tag }}<label class="form-check-label" for="{{ opt.id_for_label }}">{{ opt.choice_label }}</label></div>{% endfor %}</div>
+  {% elif t == 'checkbox' %}
     <div class="form-check">{{ field }}<label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label></div>
   {% else %}
     <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}

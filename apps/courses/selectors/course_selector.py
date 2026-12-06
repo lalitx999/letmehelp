@@ -1,6 +1,6 @@
 from django.db.models import Count, OuterRef, Prefetch, Q, Subquery
 
-from apps.courses.models import Category, Course, Lesson, Section
+from apps.courses.models import Bundle, Category, Course, Lesson, Section
 
 _CARD_FIELDS = (
     "id", "title", "slug", "subtitle", "thumbnail", "price", "access_days",
@@ -107,3 +107,29 @@ def free_preview_lessons():
         course = lesson.section.course
         groups.setdefault(course.pk, {"course": course, "lessons": []})["lessons"].append(lesson)
     return list(groups.values())
+
+
+# ---- แพ็กคู่ -----------------------------------------------------------------
+def _bundle_courses():
+    return Prefetch("courses", queryset=_published_cards())
+
+
+def published_bundles(category_slug=None):
+    """แพ็กที่เปิดขาย และคอร์สในแพ็กเผยแพร่ครบทุกตัว (กันขายแพ็กที่มีคอร์สซ่อนอยู่)"""
+    out = []
+    for b in Bundle.objects.filter(is_published=True).prefetch_related(_bundle_courses(), Prefetch("courses", to_attr="all_courses")):
+        live = b.course_list()
+        if len(live) < 2 or len(live) != len([c for c in b.all_courses if c.deleted_at is None]):
+            continue
+        if category_slug and not any(c.category.slug == category_slug for c in live):
+            continue
+        out.append(b)
+    return out
+
+
+def get_published_bundle(slug):
+    return next((b for b in published_bundles() if b.slug == slug), None)
+
+
+def bundles_with_course(course_id):
+    return [b for b in published_bundles() if any(c.pk == course_id for c in b.course_list())]

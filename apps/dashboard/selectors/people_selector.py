@@ -36,7 +36,7 @@ def student_enrollments(user):
 
 
 def student_orders(user, limit=15):
-    return list(Order.objects.filter(user=user).select_related("course").order_by("-created_at")[:limit])
+    return list(Order.objects.filter(user=user).select_related("course", "bundle").order_by("-created_at")[:limit])
 
 
 def enrollments_qs():

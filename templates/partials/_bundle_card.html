@@ -1,0 +1,20 @@
+{% load ui %}{# การ์ดแพ็กคู่ (หน้า /courses/) — b = Bundle ที่ prefetch คอร์สมาแล้ว #}
+<a href="{{ b.get_absolute_url }}" class="bundle-card">
+  <div class="bundle-art">
+    {% if b.thumbnail %}<img src="{{ b.thumbnail.url }}" alt="" loading="lazy" class="solo">
+    {% else %}{% for c in b.course_list %}{% course_cover c as cv %}{% cat_style c.category.slug as st %}
+      <span class="bp {{ st.0 }}">{% if cv %}<img src="{{ cv }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% else %}<span class="big">{% icon st.1 "" %}</span>{% endif %}</span>
+    {% endfor %}{% endif %}
+  </div>
+  <div class="bundle-body">
+    <span class="chip is-red">{% icon "stars" %} แพ็กคู่ ซื้อคู่ถูกกว่า</span>
+    <h3 class="mt-2 mb-1">{{ b.title }}</h3>
+    {% if b.subtitle %}<p class="text-secondary small mb-2">{{ b.subtitle }}</p>{% endif %}
+    <ul class="bundle-inc">{% for c in b.course_list %}<li>{% icon "check-circle-fill" %} {{ c.title }}</li>{% endfor %}</ul>
+    <div class="d-flex flex-wrap align-items-end gap-2 mt-auto pt-2">
+      <span class="bundle-price">฿{{ b.price|floatformat:"-2g" }}</span>
+      {% if b.savings %}<s class="text-secondary">฿{{ b.separate_total|floatformat:"-2g" }}</s><span class="chip is-green">ประหยัด ฿{{ b.savings|floatformat:"-2g" }}</span>{% endif %}
+    </div>
+    <div class="small text-secondary mt-1">{% icon "clock" %} เรียนได้ {{ b.access_days|package_days }} ทุกคอร์ส</div>
+  </div>
+</a>

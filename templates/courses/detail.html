@@ -105,6 +105,14 @@
             <a href="{% url 'payments:checkout' course.slug %}" class="btn btn-dark btn-lg w-100">สมัครเรียนคอร์สนี้ {% icon "arrow-right" "icon-arrow" %}</a>
             {% if not user.is_authenticated %}<p class="small text-secondary mt-2 mb-0 text-center">{% icon "lock" %} ต้องเข้าสู่ระบบก่อนชำระเงิน</p>{% endif %}
           {% endif %}
+          {% for b in bundles %}
+          <a href="{{ b.get_absolute_url }}" class="bundle-upsell mt-3">
+            <span class="chip is-red">{% icon "stars" %} ซื้อคู่ถูกกว่า</span>
+            <b class="d-block mt-2">{{ b.title }}</b>
+            <span class="d-flex flex-wrap align-items-baseline gap-2 mt-1"><span class="bundle-price sm">฿{{ b.price|floatformat:"-2g" }}</span>{% if b.savings %}<span class="small text-secondary">ประหยัด ฿{{ b.savings|floatformat:"-2g" }}</span>{% endif %}</span>
+            <span class="small text-secondary d-block mt-1">{% for c in b.course_list %}{{ c.category.name }}{% if not forloop.last %} + {% endif %}{% endfor %} · ดูรายละเอียด {% icon "chevron-right" %}</span>
+          </a>
+          {% endfor %}
           {% if LINE_CONTACT_URL or course.book_url %}
           <div class="d-grid gap-2 mt-3">
             {% if LINE_CONTACT_URL %}<a href="{{ LINE_CONTACT_URL }}" target="_blank" rel="noopener" class="btn btn-outline-dark">{% icon "chat-dots" %} สอบถามทาง LINE ก่อนสมัคร</a>{% endif %}

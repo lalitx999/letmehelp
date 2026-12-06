@@ -4,7 +4,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.core.services import audit_service
-from apps.courses.models import Category, Course, CoursePackage, Lesson, LessonAttachment, Section
+from apps.courses.models import Bundle, Category, Course, CoursePackage, Lesson, LessonAttachment, Section
 from apps.core.exceptions import ActionError
 
 
@@ -251,3 +251,23 @@ def toggle_package(pkg: CoursePackage, request):
     pkg.save(update_fields=["is_active"])
     audit_service.log(request=request, action="update", obj=pkg, changes={"is_active": [not pkg.is_active, pkg.is_active]})
     return "เปิดขายแพ็กเกจแล้ว" if pkg.is_active else "ปิดขายแพ็กเกจแล้ว"
+
+
+# ---- แพ็กคู่ -----------------------------------------------------------------
+def save_bundle(form, request):
+    return _save_form(form, request, "Bundle")
+
+
+def toggle_bundle(bundle: Bundle, request):
+    bundle.is_published = not bundle.is_published
+    bundle.save(update_fields=["is_published"])
+    audit_service.log(request=request, action="update", obj=bundle, changes={"is_published": [not bundle.is_published, bundle.is_published]})
+    return "เปิดขายแพ็กแล้ว" if bundle.is_published else "ปิดขายแพ็กแล้ว (คนที่ซื้อแล้วยังเรียนได้ตามปกติ)"
+
+
+def delete_bundle(bundle: Bundle, request):
+    bundle.is_published = False
+    bundle.save(update_fields=["is_published"])
+    bundle.soft_delete()
+    audit_service.log(request=request, action="delete", obj=bundle)
+    return "ย้ายแพ็กไปถังขยะแล้ว (คนที่ซื้อแล้วยังเรียนได้ตามปกติ)"

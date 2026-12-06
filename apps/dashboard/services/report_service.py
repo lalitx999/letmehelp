@@ -37,13 +37,13 @@ def _dataset(export: ReportExport):
     if export.kind == ReportExport.Kind.ORDERS:
         from apps.payments.models import Order
 
-        qs = Order.objects.select_related("user", "course").order_by("-created_at")
+        qs = Order.objects.select_related("user", "course", "bundle").order_by("-created_at")
         if export.date_from:
             qs = qs.filter(created_at__date__gte=export.date_from)
         if export.date_to:
             qs = qs.filter(created_at__date__lte=export.date_to)
         headers = ["เลขออเดอร์", "วันที่สั่ง", "ชื่อ", "อีเมล", "คอร์ส", "แพ็กเกจ", "ยอด (บาท)", "สถานะ", "ที่มา"]
-        rows = [[o.pk, _fmt(o.created_at), o.user.full_name, o.user.email, o.course.title, o.package_label, float(o.amount), o.get_status_display(), o.get_source_display()] for o in qs]
+        rows = [[o.pk, _fmt(o.created_at), o.user.full_name, o.user.email, o.title, o.package_label, float(o.amount), o.get_status_display(), o.get_source_display()] for o in qs]
         return "รายงานออเดอร์", headers, rows
     if export.kind == ReportExport.Kind.EXPIRING:
         from datetime import timedelta

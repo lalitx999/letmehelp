@@ -29,8 +29,8 @@ def my_courses(request):
         e.days_left = (e.expires_at - timezone.now()).days if e.is_active else 0
     waiting = list(
         Order.objects.filter(user=request.user, status__in=[Order.Status.REVIEWING, Order.Status.REJECTED])
-        .select_related("course")
-        .only("id", "status", "amount", "course__title", "course__slug")
+        .select_related("course", "bundle")
+        .only("id", "status", "amount", "course__title", "course__slug", "bundle__title", "bundle__slug")
     )
     active_ids = [e.course_id for e in enrollments if e.is_active]
     return render(

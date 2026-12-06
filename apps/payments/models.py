@@ -19,7 +19,9 @@ class Order(models.Model):
         MANUAL = "manual", "แอดมินสร้าง"
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="orders")
+    # ออเดอร์แพ็กคู่: course = คอร์สแรกในแพ็ก (ไว้อ้างอิง) และ bundle = แพ็กที่ซื้อ — สลิปผ่านแล้วเปิดสิทธิ์ทุกคอร์สในแพ็ก
     course = models.ForeignKey("courses.Course", on_delete=models.PROTECT, related_name="orders")
+    bundle = models.ForeignKey("courses.Bundle", null=True, blank=True, on_delete=models.PROTECT, related_name="orders")
     amount = models.DecimalField(max_digits=9, decimal_places=2)  # snapshot ราคา ณ ตอนสั่งซื้อ
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
     is_renewal = models.BooleanField(default=False)
@@ -40,6 +42,23 @@ class Order(models.Model):
 
     def __str__(self):
         return f"Order#{self.pk}"
+
+    @property
+    def title(self) -> str:
+        """ชื่อสิ่งที่ซื้อ: ชื่อแพ็ก หรือชื่อคอร์ส"""
+        return self.bundle.title if self.bundle_id else self.course.title
+
+    def courses(self) -> list:
+        """คอร์สที่ออเดอร์นี้เปิดสิทธิ์ให้"""
+        return self.bundle.course_list() if self.bundle_id else [self.course]
+
+    @property
+    def checkout_url(self) -> str:
+        from django.urls import reverse
+
+        if self.bundle_id:
+            return reverse("payments:checkout_bundle", args=[self.bundle.slug])
+        return reverse("payments:checkout", args=[self.course.slug])
 
 
 def slip_path(instance, filename):

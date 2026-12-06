@@ -24,6 +24,13 @@ urlpatterns = [
     path("courses/<int:course_id>/delete/", catalog.course_delete, name="course_delete"),
     path("courses/<int:course_id>/content/", catalog.course_content, name="course_content"),
 
+    # แพ็กคู่
+    path("bundles/", catalog.bundle_list, name="bundle_list"),
+    path("bundles/new/", catalog.bundle_form, name="bundle_add"),
+    path("bundles/<int:bundle_id>/edit/", catalog.bundle_form, name="bundle_edit"),
+    path("bundles/<int:bundle_id>/toggle/", catalog.bundle_toggle, name="bundle_toggle"),
+    path("bundles/<int:bundle_id>/delete/", catalog.bundle_delete, name="bundle_delete"),
+
     # บท / คลิป / ไฟล์แนบ / แพ็กเกจ
     path("courses/<int:course_id>/sections/new/", catalog.section_form, name="section_add"),
     path("sections/<int:section_id>/edit/", catalog.section_form, name="section_edit"),

@@ -34,7 +34,7 @@ def order_list(request):
     if tab not in counts:
         tab = "all"
     ls = paginate(
-        request, sel.payments_qs(tab), search=("user__full_name", "user__email", "user__phone", "course__title"),
+        request, sel.payments_qs(tab), search=("user__full_name", "user__email", "user__phone", "course__title", "bundle__title"),
         filters={"source": "source", "from": _date_from, "to": _date_to},
         sorts={"created": ("created_at",), "amount": ("amount",), "student": ("user__full_name",)},
         default_sort="-created", per_page=25,
@@ -105,7 +105,7 @@ def slip_list(request):
 @staff_required
 def slip_view(request, slip_id):
     """ตัวดูสลิปใน modal: รูป + ข้อมูลที่ระบบอ่านได้"""
-    slip = get_object_or_404(PaymentSlip.objects.select_related("order__user", "order__course"), pk=slip_id)
+    slip = get_object_or_404(PaymentSlip.objects.select_related("order__user", "order__course", "order__bundle"), pk=slip_id)
     return render(request, "dashboard/_slip_view.html", {"slip": slip})
 
 

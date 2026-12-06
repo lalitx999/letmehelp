@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% load static ui %}
-{% block title %}ชำระเงิน — {{ course.title }}{% endblock %}
+{% block title %}ชำระเงิน — {{ item_title }}{% endblock %}
 {% block content %}
 <section class="page-hero pb-3">
   <div class="container" style="max-width: 1040px;">
-    <nav class="crumbs"><a href="{{ course.get_absolute_url }}">{% icon "arrow-left" %} กลับไปหน้าคอร์ส</a></nav>
-    <h1><span class="soft">{% if order.is_renewal %}ต่ออายุคอร์ส{% else %}ชำระเงิน{% endif %}</span> {{ course.title }}</h1>
+    <nav class="crumbs"><a href="{{ back_url }}">{% icon "arrow-left" %} {{ back_label }}</a></nav>
+    <h1><span class="soft">{% if order.is_renewal and not bundle %}ต่ออายุคอร์ส{% else %}ชำระเงิน{% endif %}</span> {{ item_title }}</h1>
   </div>
 </section>
 <div class="container section pt-0" style="max-width: 1040px;">
@@ -20,13 +20,16 @@
     <div class="col-md-5 order-md-2">
       <div class="sum-card">
         <div class="small text-secondary mb-1">สรุปคำสั่งซื้อ</div>
-        <div class="fw-semibold fs-5 mb-3 lh-sm">{{ course.title }}</div>
+        <div class="fw-semibold fs-5 mb-3 lh-sm">{{ item_title }}</div>
+        {% if bundle %}<ul class="bundle-inc small mb-3">{% for c in bundle_courses %}<li>{% icon "check2" %} {{ c.title }}</li>{% endfor %}</ul>{% endif %}
         <div class="d-flex justify-content-between small mb-2"><span class="text-secondary">{% icon "tags" %} แพ็กเกจ</span><span>{{ order.package_label }}</span></div>
         <div class="d-flex justify-content-between small mb-2"><span class="text-secondary">{% icon "clock" %} อายุคอร์ส</span><span>{{ order.duration_days|package_days }}</span></div>
-        {% if order.is_renewal %}<div class="d-flex justify-content-between small mb-2"><span class="text-secondary">{% icon "arrow-repeat" %} ประเภท</span><span>ต่ออายุ</span></div>{% endif %}
+        {% if order.is_renewal and not bundle %}<div class="d-flex justify-content-between small mb-2"><span class="text-secondary">{% icon "arrow-repeat" %} ประเภท</span><span>ต่ออายุ</span></div>{% endif %}
         <hr>
         <div class="text-secondary small mb-1">ยอดชำระ</div><div class="sum-total">฿{{ order.amount|floatformat:"-2g" }}</div>
+        {% if bundle and bundle.savings %}<div class="small text-secondary mt-1"><s>฿{{ bundle.separate_total|floatformat:"-2g" }}</s> <span class="chip is-red ms-1">ประหยัด ฿{{ bundle.savings|floatformat:"-2g" }}</span></div>{% endif %}
         {% if already_active %}<div class="state info mt-3 small">{% icon "info-circle" %}<div>คุณมีสิทธิ์เรียนอยู่ถึง {{ already_active.expires_at|date:"j M Y" }} การต่ออายุจะนับต่อจากวันหมดอายุเดิม</div></div>{% endif %}
+        {% if owned_enrollments %}<div class="state info mt-3 small">{% icon "info-circle" %}<div>{% for e in owned_enrollments %}คุณมี {{ e.course.title }} อยู่แล้ว (ถึง {{ e.expires_at|date:"j M Y" }}){% if not forloop.last %}, {% endif %}{% endfor %} — ซื้อแพ็กนี้จะต่ออายุให้อีก {{ order.duration_days|package_days }} นับต่อจากวันหมดอายุเดิม</div></div>{% endif %}
         <ul class="checklist mt-3 mb-0">
           <li>{% icon "check-circle-fill" %}ตรวจสลิปอัตโนมัติ</li>
           <li>{% icon "check-circle-fill" %}เริ่มเรียนได้ทันที</li>

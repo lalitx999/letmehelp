@@ -11,11 +11,12 @@ from apps.payments.models import Order, PaymentSlip
 
 def get_or_create_pending_order(*, user, course, package) -> Order:
     """ใช้ออเดอร์ที่ยังไม่จ่ายเดิมซ้ำ (กันออเดอร์ค้างเป็นร้อย) แล้วอัปเดตเป็นแพ็กเกจ/ราคาล่าสุดที่เลือก"""
-    in_review = Order.objects.filter(user=user, course=course, status=Order.Status.REVIEWING).order_by("-created_at").first()
+    mine = Order.objects.filter(user=user, course=course, bundle__isnull=True)  # ไม่ปนกับออเดอร์แพ็กคู่
+    in_review = mine.filter(status=Order.Status.REVIEWING).order_by("-created_at").first()
     if in_review:  # มีสลิปกำลังตรวจอยู่ — กลับมาดูสถานะของออเดอร์เดิม ไม่สร้างใหม่
         return in_review
     order = (
-        Order.objects.filter(user=user, course=course, status__in=[Order.Status.PENDING, Order.Status.REJECTED])
+        mine.filter(status__in=[Order.Status.PENDING, Order.Status.REJECTED])
         .order_by("-created_at")
         .first()
     )
@@ -36,6 +37,28 @@ def get_or_create_pending_order(*, user, course, package) -> Order:
     )
 
 
+def get_or_create_bundle_order(*, user, bundle) -> Order:
+    """ออเดอร์แพ็กคู่: ใช้ซ้ำแบบเดียวกับออเดอร์คอร์ส · course = คอร์สแรกในแพ็ก (ไว้อ้างอิง)"""
+    courses = bundle.course_list()
+    if not courses:
+        raise ActionError("แพ็กนี้ยังไม่มีคอร์ส")
+    mine = Order.objects.filter(user=user, bundle=bundle)
+    in_review = mine.filter(status=Order.Status.REVIEWING).order_by("-created_at").first()
+    if in_review:
+        return in_review
+    label = f"แพ็ก {len(courses)} คอร์ส"
+    order = mine.filter(status__in=[Order.Status.PENDING, Order.Status.REJECTED]).order_by("-created_at").first()
+    if order:
+        order.amount, order.duration_days, order.package_label, order.status = bundle.price, bundle.access_days, label, Order.Status.PENDING
+        order.save(update_fields=["amount", "duration_days", "package_label", "status"])
+        return order
+    owned = Enrollment.objects.filter(user=user, course__in=courses).exists()
+    return Order.objects.create(
+        user=user, course=courses[0], bundle=bundle, amount=bundle.price, duration_days=bundle.access_days,
+        package_label=label, is_renewal=owned,
+    )
+
+
 @transaction.atomic
 def submit_slip(*, order: Order, image) -> PaymentSlip:
     """บันทึกสลิป แล้วโยนงานตรวจเข้า Celery หลัง commit (ไม่ตรวจใน request)"""
@@ -51,20 +74,21 @@ def submit_slip(*, order: Order, image) -> PaymentSlip:
 @transaction.atomic
 def mark_paid(*, order_id: int, notify_admins: bool = True) -> Order:
     """ยืนยันว่าชำระแล้ว + เปิดสิทธิ์เรียน — idempotent (เรียกซ้ำได้ไม่เปิดสิทธิ์ซ้ำ)"""
-    order = Order.objects.select_for_update().select_related("user", "course").get(pk=order_id)
+    order = Order.objects.select_for_update().select_related("user", "course").get(pk=order_id)  # bundle (nullable) ใส่ select_related ไม่ได้กับ FOR UPDATE
     if order.status == Order.Status.PAID:
         return order
     order.status = Order.Status.PAID
     order.paid_at = timezone.now()
     order.save(update_fields=["status", "paid_at"])
-    enrollment_service.grant_or_extend(user=order.user, course=order.course, days=order.duration_days or None)
+    for course in order.courses():  # แพ็กคู่ = เปิด/ต่ออายุทุกคอร์สในแพ็ก
+        enrollment_service.grant_or_extend(user=order.user, course=course, days=order.duration_days or None)
 
     from apps.notifications import tasks as notify
 
     transaction.on_commit(lambda: notify.send_payment_success_email.delay(order.pk))
     if notify_admins:
         transaction.on_commit(
-            lambda: notify.notify_admins.delay(f"✅ [ชำระแล้ว] ออเดอร์ #{order.pk}: {order.user.full_name} ซื้อ {order.course.title} ({order.amount:,.0f} บาท) — เปิดสิทธิ์เรียนแล้ว")
+            lambda: notify.notify_admins.delay(f"✅ [ชำระแล้ว] ออเดอร์ #{order.pk}: {order.user.full_name} ซื้อ {order.title} ({order.amount:,.0f} บาท) — เปิดสิทธิ์เรียนแล้ว")
         )
     return order
 
@@ -140,7 +164,7 @@ def refund_order(order: Order, request, *, revoke_access: bool, note: str = "") 
         raise ActionError("คืนเงินได้เฉพาะออเดอร์ที่ชำระแล้ว")
     Order.objects.filter(pk=order.pk).update(status=Order.Status.REFUNDED, note=(note or order.note)[:300])
     if revoke_access:
-        Enrollment.objects.filter(user_id=order.user_id, course_id=order.course_id).update(status=Enrollment.Status.CANCELLED)
+        Enrollment.objects.filter(user_id=order.user_id, course__in=order.courses()).update(status=Enrollment.Status.CANCELLED)
     audit_service.log(request=request, action="refund", obj=order, label=f"ออเดอร์ #{order.pk}", changes={"revoke_access": revoke_access, "note": note})
     return "บันทึกการคืนเงินแล้ว" + (" และเพิกถอนสิทธิ์เรียนแล้ว" if revoke_access else "")
 

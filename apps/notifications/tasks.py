@@ -29,7 +29,7 @@ def notify_slip_submitted(slip_id: int):
 
     from apps.payments.models import PaymentSlip
 
-    slip = PaymentSlip.objects.select_related("order__user", "order__course").get(pk=slip_id)
+    slip = PaymentSlip.objects.select_related("order__user", "order__course", "order__bundle").get(pk=slip_id)
     order, user = slip.order, slip.order.user
     package = order.package_label or (f"{order.duration_days} วัน" if order.duration_days else "")
     result = {
@@ -42,7 +42,7 @@ def notify_slip_submitted(slip_id: int):
         f"👤 {user.full_name}",
         f"📧 {user.email}",
         f"📞 {user.phone}",
-        f"📚 {order.course.title}" + (f" · {package}" if package else ""),
+        f"📚 {order.title}" + (f" · {package}" if package else ""),
         f"💰 ยอดที่ต้องชำระ: ฿{order.amount:,.2f}",
         f"⏰ {timezone.localtime(slip.created_at):%d/%m/%Y %H:%M}",
         "",
@@ -62,15 +62,15 @@ def send_payment_success_email(order_id: int):
     from apps.enrollments.models import Enrollment
     from apps.payments.models import Order
 
-    order = Order.objects.select_related("user", "course").only(
-        "id", "user__email", "user__full_name", "course__id", "course__title", "user_id"
-    ).get(pk=order_id)
-    expires = Enrollment.objects.filter(user_id=order.user_id, course_id=order.course.id).values_list(
-        "expires_at", flat=True
-    ).first()
+    order = Order.objects.select_related("user", "course", "bundle").get(pk=order_id)
+    # แพ็กคู่: แจ้งวันหมดอายุที่ใกล้สุดในบรรดาคอร์สของแพ็ก
+    expires = min(
+        Enrollment.objects.filter(user_id=order.user_id, course__in=order.courses()).values_list("expires_at", flat=True),
+        default=None,
+    )
     if expires:
         email_service.send_payment_success(
-            email=order.user.email, name=order.user.full_name, course_title=order.course.title, expires_at=expires
+            email=order.user.email, name=order.user.full_name, course_title=order.title, expires_at=expires
         )
 
 
