@@ -191,6 +191,14 @@ p a, .state a, .crumbs a:hover, .site-footer a:not(.btn):hover { text-decoration
 .nav-inline .nav-link { display: inline-flex; align-items: center; padding: .4rem .8rem; color: var(--ink-2); font-weight: 500; font-size: .93rem; border-radius: 999px; transition: background-color .2s, color .2s; }
 .nav-inline .nav-link:hover { background: var(--panel); color: var(--ink); }
 .nav-inline .nav-link.active { background: var(--p-blue); color: var(--lmh-blue); font-weight: 600; }
+/* เมนูมีหลายรายการ: ห้ามตัดคำขึ้นบรรทัดใหม่ และบีบระยะในจอช่วง iPad (992–1199px) ให้อยู่แถวเดียว */
+.nav-inline .nav-link, .site-nav .btn { white-space: nowrap; }
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .site-nav > .container { max-width: calc(100% - 1.5rem); }
+  .site-nav .navbar-brand { margin-right: .5rem; }
+  .nav-inline { gap: 0; }
+  .nav-inline .nav-link { padding: .4rem .5rem; font-size: .86rem; }
+}
 .avatar { width: 36px; height: 36px; border-radius: 50%; display: inline-grid; place-items: center; font-weight: 600; font-size: .95rem; color: var(--ink); background: var(--p-blue); }
 .dropdown-menu { border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 18px 50px rgba(20, 24, 31, .12); padding: .4rem; }
 .dropdown-item { border-radius: 12px; display: flex; align-items: center; gap: .6rem; padding: .5rem .75rem; font-weight: 500; }
@@ -283,6 +291,7 @@ body { background: linear-gradient(180deg, var(--canvas) 0, var(--paper) 760px) 
 .follow .icon { font-size: 1.2rem; }
 .follow:hover { color: var(--night); background: #fff; transform: translateY(-2px); }
 .follow-line { margin: 1.6rem 0 0; color: rgba(255, 255, 255, .75); }
+.follow-line + .follow-line { margin-top: .75rem; }
 
 /* ---- ส่วนพื้นเข้ม + การ์ดขาวใหญ่ซ้อนทับ ----------------------------------------- */
 .night { position: relative; overflow: hidden; background: var(--night); color: #fff; border-radius: var(--r-lg); margin-inline: clamp(.5rem, 1.5vw, 1.25rem); padding: clamp(3.5rem, 8vw, 6rem) 0; }
@@ -1016,3 +1025,20 @@ body.is-sorting, body.is-sorting * { cursor: grabbing !important; user-select: n
 .bundle-upsell:hover { color: var(--ink); background: color-mix(in srgb, var(--lmh-red) 8%, var(--paper)); }
 @media (max-width: 767.98px) { .bundle-card { grid-template-columns: 1fr; } .bundle-body { padding: 0 .4rem .4rem; } }
 .bundle-body > .chip { align-self: flex-start; }
+
+/* การ์ดสินค้า (ลิงก์ Shopee) */
+.product-card { display: flex; flex-direction: column; height: 100%; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-md); padding: .5rem; box-shadow: var(--shadow-sm); transition: transform .45s var(--ease), box-shadow .35s; }
+a.product-card:hover { color: var(--ink); transform: translateY(-4px); box-shadow: var(--shadow-md); }
+.product-art { display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; border-radius: calc(var(--r-md) - .35rem); background: var(--panel); }
+.product-art img { width: 100%; height: 100%; object-fit: contain; }
+.product-art .big { font-size: 3rem; color: var(--lmh-blue); }
+.product-body { display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; flex: 1; padding: .65rem .35rem .25rem; }
+.product-title { line-height: 1.35; }
+.product-price { font-size: 1.2rem; font-weight: 700; color: var(--lmh-red); }
+.product-buy { margin-top: auto; align-self: stretch; justify-content: center; }
+/* ปุ่มเลือกหมวด 4 ปุ่ม: มือถือซ่อนไอคอนและบีบระยะให้อยู่แถวเดียว */
+@media (max-width: 575.98px) {
+  .seg-compact { gap: .1rem; }
+  .seg-compact a { padding: .4rem .65rem; font-size: .84rem; }
+  .seg-compact .icon { display: none; }
+}

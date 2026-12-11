@@ -1,6 +1,6 @@
 from django.db.models import Count, OuterRef, Prefetch, Q, Subquery
 
-from apps.courses.models import Bundle, Category, Course, Lesson, Section
+from apps.courses.models import Bundle, Category, Course, Lesson, Product, Section
 
 _CARD_FIELDS = (
     "id", "title", "slug", "subtitle", "thumbnail", "price", "access_days",
@@ -133,3 +133,9 @@ def get_published_bundle(slug):
 
 def bundles_with_course(course_id):
     return [b for b in published_bundles() if any(c.pk == course_id for c in b.course_list())]
+
+
+def published_products(kind=None):
+    """สินค้าที่แสดงบนหน้าเว็บ กรองตามหมวดได้"""
+    qs = Product.objects.filter(is_published=True)
+    return qs.filter(kind=kind) if kind else qs

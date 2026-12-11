@@ -129,6 +129,38 @@ class Bundle(SoftDeleteModel):
         super().save(*args, **kwargs)
 
 
+class Product(SoftDeleteModel):
+    """สินค้าที่ขายผ่าน Shopee (ไฟล์ PDF / Flashcard / หนังสือ) — เว็บแสดงรายการแล้วลิงก์ออกไปซื้อ ไม่มีการชำระเงินในระบบ"""
+
+    class Kind(models.TextChoices):
+        PDF = "pdf", "ไฟล์ PDF"
+        FLASHCARD = "flashcard", "Flashcard"
+        BOOK = "book", "หนังสือ"
+
+    kind = models.CharField("หมวดสินค้า", max_length=12, choices=Kind.choices)
+    title = models.CharField("ชื่อสินค้า", max_length=160)
+    subtitle = models.CharField("คำโปรย", max_length=220, blank=True)
+    image = models.ImageField("รูปสินค้า", upload_to="products/", blank=True)
+    price = models.DecimalField("ราคา (บาท)", max_digits=9, decimal_places=2, null=True, blank=True)
+    url = models.URLField("ลิงก์สินค้าใน Shopee", max_length=500, blank=True)
+    is_published = models.BooleanField("แสดงบนเว็บ", default=True)
+    order = models.PositiveSmallIntegerField("ลำดับ", default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["order", "-created_at"]
+
+    def __str__(self):
+        return self.title
+
+    def save(self, *args, **kwargs):
+        # สินค้าใหม่ที่ไม่ได้ใส่ลำดับ ไปต่อท้ายรายการ
+        if self._state.adding and not self.order:
+            self.order = (Product.all_objects.aggregate(m=models.Max("order"))["m"] or 0) + 1
+        super().save(*args, **kwargs)
+
+
 class CoursePackage(models.Model):
     """แพ็กเกจราคาเพิ่มเติมของคอร์ส (เช่น 6 เดือน / 1 ปี / ตลอดชีพ)
     แพ็กเกจหลักคือ Course.price + Course.access_days — แพ็กเกจเหล่านี้เป็นตัวเลือกเสริม"""

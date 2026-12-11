@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}สินค้าทั้งหมด — Let Me Help{% endblock %}
+{% block meta_description %}ไฟล์ PDF Flashcard และหนังสือเตรียมสอบภาษาอังกฤษ TGAT A-Level จาก Let Me Help สั่งซื้อผ่าน Shopee{% endblock %}
+{% block extra_meta %}{% jsonld schema %}{% endblock %}
+{% block content %}
+<section class="page-hero is-center">
+  <div class="container">
+    <nav class="crumbs" aria-label="breadcrumb"><a href="{% url 'core:home' %}">หน้าแรก</a> {% icon "chevron-right" %} สินค้าทั้งหมด</nav>
+    <h1><span class="soft">ตัวช่วยติว</span> จากพี่ใยไหม</h1>
+    <p class="lead-s">ไฟล์ PDF, Flashcard และหนังสือ สั่งซื้อและชำระเงินผ่าน Shopee</p>
+    <nav class="seg seg-compact mt-4" aria-label="หมวดสินค้า">
+      <a href="{% url 'core:products' %}" class="{% if not active_kind %}on{% endif %}" {% if not active_kind %}aria-current="page"{% endif %}>{% icon "grid-1x2" %} ทั้งหมด</a>
+      {% for value, label, tab_icon in tabs %}
+      <a href="?kind={{ value }}" class="{% if active_kind == value %}on{% endif %}" {% if active_kind == value %}aria-current="page"{% endif %}>{% icon tab_icon "" %} {{ label }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+</section>
+<section class="section pt-3">
+  <div class="container">
+    {% if page.object_list %}
+    <div class="row g-3 g-md-4 justify-content-center">
+      {% for p in page.object_list %}<div class="col-6 col-md-4 col-lg-3" data-reveal style="--i: {{ forloop.counter0 }}">{% include "partials/_product_card.html" %}</div>{% endfor %}
+    </div>
+    {% include "partials/_pagination.html" %}
+    {% if SHOPEE_URL %}<p class="text-center mt-4 mb-0"><a href="{{ SHOPEE_URL }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-dark">{% icon "bag" %} ดูสินค้าทั้งหมดที่ร้าน Shopee</a></p>{% endif %}
+    {% else %}
+    <div class="surface p-5 text-center">
+      <span class="icon-chip lg is-ink mb-3">{% icon "bag" %}</span>
+      <h2 class="h5">กำลังทยอยลงสินค้า{% if active_kind %}ในหมวดนี้{% endif %}</h2>
+      {% if SHOPEE_URL %}
+      <p class="text-secondary">ระหว่างนี้เลือกดูได้ที่ร้านของเราใน Shopee</p>
+      <a href="{{ SHOPEE_URL }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">{% icon "bag" %} ไปที่ร้าน Shopee</a>
+      {% else %}
+      <p class="text-secondary mb-0">แวะกลับมาดูใหม่เร็วๆ นี้</p>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

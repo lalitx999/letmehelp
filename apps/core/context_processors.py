@@ -9,6 +9,7 @@ def site(request):
         "SITE_NAME": settings.SITE_NAME,
         "SITE_URL": settings.SITE_URL,
         "LINE_CONTACT_URL": get("LINE_CONTACT_URL"),
+        "SHOPEE_URL": get("SHOPEE_URL"),
         "ANNOUNCEMENT": get("ANNOUNCEMENT"),
         "OWNER_NAME": get("OWNER_NAME") or settings.SITE_NAME,
         "CONTACT_EMAIL": get("CONTACT_EMAIL"),

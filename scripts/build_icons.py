@@ -19,7 +19,7 @@ rocket-takeoff lightbulb infinity laptop phone tablet wallet2 cash-stack image g
 chat-dots translate spellcheck megaphone layers stars globe2 sliders filter-left skip-forward-fill skip-backward-fill
 hand-thumbs-up pc-display-horizontal window-stack file-earmark-spreadsheet file-earmark-bar-graph cursor
 patch-question question-circle youtube line facebook instagram tiktok telegram box-arrow-up plus-square cookie shield-check file-earmark-lock2 arrow-down-short arrow-up-short dot
-three-dots three-dots-vertical files star star-fill toggle-on toggle-off arrow-counterclockwise person-x person-dash shield-lock inbox folder-plus journal-check check2-all clipboard-check box-seam trash arrow-up arrow-down envelope-check person-gear gear-fill funnel clock-history wallet
+bag card-text three-dots three-dots-vertical files star star-fill toggle-on toggle-off arrow-counterclockwise person-x person-dash shield-lock inbox folder-plus journal-check check2-all clipboard-check box-seam trash arrow-up arrow-down envelope-check person-gear gear-fill funnel clock-history wallet
 """.split()
 
 

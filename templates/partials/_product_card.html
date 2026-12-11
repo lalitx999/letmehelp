@@ -1,0 +1,14 @@
+{% load ui %}{# การ์ดสินค้า (หน้า /products/) — p = Product · ไม่มีลิงก์เฉพาะสินค้า = ไปหน้าร้าน #}
+{% firstof p.url SHOPEE_URL as href %}
+<{% if href %}a href="{{ href }}" target="_blank" rel="noopener noreferrer sponsored"{% else %}div{% endif %} class="product-card">
+  <span class="product-art">
+    {% if p.image %}<img src="{{ p.image.url }}" alt="" loading="lazy">{% else %}<span class="big">{% icon p.icon "" %}</span>{% endif %}
+  </span>
+  <span class="product-body">
+    <span class="chip">{{ p.get_kind_display }}</span>
+    <b class="product-title">{{ p.title }}</b>
+    {% if p.subtitle %}<span class="small text-secondary">{{ p.subtitle }}</span>{% endif %}
+    {% if p.price %}<span class="product-price">฿{{ p.price|floatformat:"-2g" }}</span>{% endif %}
+    {% if href %}<span class="btn btn-dark btn-sm product-buy">{% icon "bag" %} ซื้อใน Shopee</span>{% endif %}
+  </span>
+</{% if href %}a{% else %}div{% endif %}>

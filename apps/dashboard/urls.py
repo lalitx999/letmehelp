@@ -31,6 +31,13 @@ urlpatterns = [
     path("bundles/<int:bundle_id>/toggle/", catalog.bundle_toggle, name="bundle_toggle"),
     path("bundles/<int:bundle_id>/delete/", catalog.bundle_delete, name="bundle_delete"),
 
+    # สินค้า (ลิงก์ Shopee)
+    path("products/", catalog.product_list, name="product_list"),
+    path("products/new/", catalog.product_form, name="product_add"),
+    path("products/<int:product_id>/edit/", catalog.product_form, name="product_edit"),
+    path("products/<int:product_id>/toggle/", catalog.product_toggle, name="product_toggle"),
+    path("products/<int:product_id>/delete/", catalog.product_delete, name="product_delete"),
+
     # บท / คลิป / ไฟล์แนบ / แพ็กเกจ
     path("courses/<int:course_id>/sections/new/", catalog.section_form, name="section_add"),
     path("sections/<int:section_id>/edit/", catalog.section_form, name="section_edit"),

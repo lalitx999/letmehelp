@@ -148,6 +148,9 @@ CHATBOT_FALLBACK_MODEL = env("CHATBOT_FALLBACK_MODEL", default="claude-opus-4-8"
 # ลิงก์ LINE ส่วนตัวของเจ้าของ (https://line.me/ti/p/...) — ปุ่มทักถามก่อนสมัคร ในหน้าคอร์ส แดชบอร์ดนักเรียน และแชทบอท
 LINE_CONTACT_URL = env("LINE_CONTACT_URL", default="") or "https://line.me/ti/p/uzCrWzXaGX"
 
+# ร้านค้า Shopee ของแบรนด์ — ปุ่ม "เลือกซื้อสินค้า" หน้าแรก และหน้าสินค้าทั้งหมด (แก้ทับได้ที่หลังบ้าน → ตั้งค่าเว็บ)
+SHOPEE_URL = env("SHOPEE_URL", default="") or "https://s.shopee.co.th/5qANPNpuiL"
+
 # โซเชียลมีเดียของแบรนด์ (ลิงก์สาธารณะ ไม่ใช่ความลับ) — ตั้งค่าตั้งต้นไว้ที่นี่ ให้แอดมินแก้ทับได้ที่หลังบ้าน → ตั้งค่าเว็บ
 # `or` = ถ้าใน .env มีคีย์แต่เว้นว่าง ก็ยังใช้ลิงก์ของแบรนด์ (ลิงก์ไม่มี tracking param)
 SOCIAL_TIKTOK = env("SOCIAL_TIKTOK", default="") or "https://www.tiktok.com/@letmehelp.eng"

@@ -1,0 +1,33 @@
+{% extends "dashboard/base.html" %}
+{% load ui %}
+{% block dash_title %}สินค้า (Shopee){% endblock %}
+{% block dash_content %}
+<div class="d-flex justify-content-between align-items-end gap-2 mb-3">
+  <div><span class="lbl d-block mb-1">การสอน</span><h1 class="h3 mb-0">สินค้า (Shopee)</h1></div>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'core:products' %}" target="_blank" rel="noopener">{% icon "box-arrow-up-right" %} ดูหน้าเว็บ</a>
+</div>
+<p class="small text-secondary">ไฟล์ PDF, Flashcard และหนังสือที่แสดงในหน้า “สินค้าทั้งหมด” · ลูกค้ากดแล้วไปซื้อและจ่ายเงินที่ Shopee ระบบเว็บไม่ได้รับเงินหรือส่งสินค้าเอง</p>
+{% url 'dashboard:product_add' as create_url %}
+{% include "dashboard/_toolbar.html" with placeholder="ค้นหาสินค้า" filters=filters_ui create_url=create_url create_label="เพิ่มสินค้า" modal=True %}
+<div class="dash-card p-0 table-responsive">
+  <table class="table table-hover align-middle mb-0 table-cards">
+    <thead><tr><th>{% sort_th "title" "ชื่อสินค้า" %}</th><th>หมวด</th><th class="text-end">{% sort_th "price" "ราคา" %}</th><th>ลิงก์ Shopee</th><th>สถานะ</th><th></th></tr></thead>
+    <tbody>
+    {% for p in ls.page.object_list %}
+      <tr>
+        <td data-label="สินค้า" class="wrap"><span class="fw-medium">{{ p.title }}</span>{% if p.subtitle %}<div class="small text-secondary">{{ p.subtitle }}</div>{% endif %}</td>
+        <td data-label="หมวด"><span class="chip">{{ p.get_kind_display }}</span></td>
+        <td data-label="ราคา" class="text-end">{% if p.price %}฿{{ p.price|floatformat:"-2g" }}{% else %}<span class="text-secondary">ไม่แสดง</span>{% endif %}</td>
+        <td data-label="ลิงก์">{% if p.url %}<a href="{{ p.url }}" target="_blank" rel="noopener noreferrer" class="small">{% icon "box-arrow-up-right" %} เปิดดู</a>{% else %}<span class="chip is-orange">ยังไม่ใส่</span>{% endif %}</td>
+        <td data-label="สถานะ"><button class="chip {% if p.is_published %}is-green{% endif %} border-0" data-post-url="{% url 'dashboard:product_toggle' p.pk %}" title="กดเพื่อสลับ">{% if p.is_published %}{% icon "check-circle-fill" %} แสดง{% else %}{% icon "eye-slash" %} ซ่อน{% endif %}</button></td>
+        <td class="row-actions-cell text-end"><span class="row-actions">
+          <button class="btn btn-sm btn-outline-secondary" data-modal-url="{% url 'dashboard:product_edit' p.pk %}" aria-label="แก้ไข">{% icon "pencil-square" %}</button>
+          <button class="btn btn-sm btn-outline-danger" data-post-url="{% url 'dashboard:product_delete' p.pk %}" data-confirm="ย้ายสินค้า “{{ p.title }}” ไปถังขยะ?" data-danger aria-label="ลบ">{% icon "trash3" %}</button>
+        </span></td>
+      </tr>
+    {% empty %}<tr><td colspan="6">{% include "dashboard/_empty.html" with text="ยังไม่มีสินค้า" hint="กดเพิ่มสินค้า แล้ววางลิงก์จาก Shopee" icon="bag" %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "partials/_pagination.html" with page=ls.page %}
+{% endblock %}

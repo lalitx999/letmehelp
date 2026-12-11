@@ -4,7 +4,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.core.services import audit_service
-from apps.courses.models import Bundle, Category, Course, CoursePackage, Lesson, LessonAttachment, Section
+from apps.courses.models import Bundle, Category, Course, CoursePackage, Lesson, LessonAttachment, Product, Section
 from apps.core.exceptions import ActionError
 
 
@@ -271,3 +271,21 @@ def delete_bundle(bundle: Bundle, request):
     bundle.soft_delete()
     audit_service.log(request=request, action="delete", obj=bundle)
     return "ย้ายแพ็กไปถังขยะแล้ว (คนที่ซื้อแล้วยังเรียนได้ตามปกติ)"
+
+
+# ---- สินค้า (ลิงก์ Shopee) --------------------------------------------------
+def save_product(form, request):
+    return _save_form(form, request, "Product")
+
+
+def toggle_product(product: Product, request):
+    product.is_published = not product.is_published
+    product.save(update_fields=["is_published"])
+    audit_service.log(request=request, action="update", obj=product, changes={"is_published": [not product.is_published, product.is_published]})
+    return "แสดงสินค้าบนเว็บแล้ว" if product.is_published else "ซ่อนสินค้าแล้ว"
+
+
+def delete_product(product: Product, request):
+    product.soft_delete()
+    audit_service.log(request=request, action="delete", obj=product)
+    return "ย้ายสินค้าไปถังขยะแล้ว"

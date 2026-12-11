@@ -3,10 +3,10 @@ from django.db import transaction
 
 from apps.core.exceptions import ActionError
 from apps.core.services import audit_service
-from apps.courses.models import Category, Course, Lesson, Section
+from apps.courses.models import Category, Course, Lesson, Product, Section
 
-KINDS = {"course": Course, "category": Category, "section": Section, "lesson": Lesson}
-LABELS = {"course": "คอร์ส", "category": "หมวด", "section": "บท", "lesson": "คลิป"}
+KINDS = {"course": Course, "category": Category, "section": Section, "lesson": Lesson, "product": Product}
+LABELS = {"course": "คอร์ส", "category": "หมวด", "section": "บท", "lesson": "คลิป", "product": "สินค้า"}
 
 
 def _get(kind: str, pk: int):

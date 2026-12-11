@@ -7,8 +7,8 @@ from django.urls import reverse
 
 from apps.core.decorators import staff_required
 from apps.core.exceptions import ActionError
-from apps.courses.forms import AttachmentForm, BundleForm, CategoryForm, CourseForm, LessonForm, PackageForm, SectionForm
-from apps.courses.models import Bundle, Category, Course, CoursePackage, Lesson, LessonAttachment, Section
+from apps.courses.forms import AttachmentForm, BundleForm, CategoryForm, CourseForm, LessonForm, PackageForm, ProductForm, SectionForm
+from apps.courses.models import Bundle, Category, Course, CoursePackage, Lesson, LessonAttachment, Product, Section
 from apps.courses.selectors import course_selector
 from apps.courses.services import catalog_service as svc
 from apps.dashboard.crud import json_action, modal_form
@@ -70,6 +70,32 @@ def bundle_toggle(request, bundle_id):
 @json_action
 def bundle_delete(request, bundle_id):
     return svc.delete_bundle(get_object_or_404(Bundle, pk=bundle_id), request)
+
+
+# ---------- สินค้า ----------
+@staff_required
+def product_list(request):
+    ls = paginate(request, Product.objects.all(), search=("title", "subtitle"), filters={"kind": "kind"},
+                  sorts={"order": ("order", "-created_at"), "title": ("title",), "price": ("price",)}, default_sort="order", per_page=50)
+    return render(request, "dashboard/product_list.html", {"ls": ls, "filters_ui": [("kind", "หมวด", Product.Kind.choices)]})
+
+
+@staff_required
+def product_form(request, product_id=None):
+    product = get_object_or_404(Product, pk=product_id) if product_id else None
+    form = ProductForm(request.POST or None, request.FILES or None, instance=product)
+    return modal_form(request, form, save=lambda f: svc.save_product(f, request),
+                      title="แก้ไขสินค้า" if product else "เพิ่มสินค้า", ok_message="บันทึกสินค้าแล้ว", back=reverse("dashboard:product_list"))
+
+
+@json_action
+def product_toggle(request, product_id):
+    return svc.toggle_product(get_object_or_404(Product, pk=product_id), request)
+
+
+@json_action
+def product_delete(request, product_id):
+    return svc.delete_product(get_object_or_404(Product, pk=product_id), request)
 
 
 # ---------- คอร์ส ----------

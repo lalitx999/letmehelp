@@ -6,6 +6,7 @@ from apps.core import seo
 from apps.core.templatetags.ui import course_cover
 from apps.enrollments.selectors.enrollment_selector import get_active_enrollment
 
+from .models import Product
 from .selectors import course_selector
 from .services.pricing_service import packages_for
 
@@ -19,6 +20,24 @@ def course_list(request):
         {"page": page, "categories": course_selector.list_categories(), "active_category": category,
          "bundles": course_selector.published_bundles(category) if page.number == 1 else [],
          "schema": seo.graph(seo.item_list(page.object_list), seo.breadcrumbs([("หน้าแรก", "/"), ("คอร์สทั้งหมด", request.path)]))},
+    )
+
+
+PRODUCT_ICONS = {"pdf": "file-earmark-pdf", "flashcard": "card-text", "book": "book"}
+
+
+def product_list(request):
+    kind = request.GET.get("kind")
+    if kind not in PRODUCT_ICONS:
+        kind = None
+    page = Paginator(course_selector.published_products(kind), 12).get_page(request.GET.get("page"))
+    for product in page.object_list:
+        product.icon = PRODUCT_ICONS.get(product.kind, "bag")
+    tabs = [(value, label, PRODUCT_ICONS[value]) for value, label in Product.Kind.choices]
+    return render(
+        request, "courses/products.html",
+        {"page": page, "tabs": tabs, "active_kind": kind,
+         "schema": seo.graph(seo.breadcrumbs([("หน้าแรก", "/"), ("สินค้าทั้งหมด", request.path)]))},
     )
 
 

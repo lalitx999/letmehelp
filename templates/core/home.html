@@ -155,7 +155,7 @@
 </section>
 
 <!-- ช่องทางติดตาม -->
-{% if SOCIAL_LINKS or LINE_CONTACT_URL %}
+{% if SOCIAL_LINKS or LINE_CONTACT_URL or SHOPEE_URL %}
 <section class="night cta-end" id="follow">
   <span class="glow red" aria-hidden="true"></span>
   <span class="glow blue" aria-hidden="true"></span>
@@ -168,6 +168,9 @@
     {% endif %}
     {% if LINE_CONTACT_URL %}
     <p class="follow-line">มีคำถาม ทักแชทได้ทาง <a href="{{ LINE_CONTACT_URL }}" target="_blank" rel="noopener noreferrer" class="btn btn-white btn-sm ms-1">{% icon "line" "" %} LINE</a></p>
+    {% endif %}
+    {% if SHOPEE_URL %}
+    <p class="follow-line is-shop">เลือกซื้อสินค้า <a href="{{ SHOPEE_URL }}" target="_blank" rel="noopener noreferrer" class="btn btn-white btn-sm ms-1">{% icon "bag" %} Shopee</a></p>
     {% endif %}
   </div>
 </section>

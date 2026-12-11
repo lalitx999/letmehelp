@@ -1,6 +1,8 @@
 from django.urls import path
 from django.views.generic import RedirectView
 
+from apps.courses import views as course_views
+
 from . import views
 
 app_name = "core"
@@ -9,6 +11,7 @@ urlpatterns = [
     path("", views.home, name="home"),
     path("free-trial/", views.free_trial, name="free_trial"),
     path("guide/", views.guide, name="guide"),
+    path("products/", course_views.product_list, name="products"),
     path("about/", views.about, name="about"),
     path("llms.txt", views.llms_txt, name="llms"),
     path("llms-full.txt", views.llms_full_txt, name="llms_full"),
