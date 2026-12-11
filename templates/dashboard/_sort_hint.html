@@ -1,0 +1,3 @@
+{% load ui %}{# พารามิเตอร์: what = ชื่อสิ่งที่จัดลำดับ เช่น คอร์ส, สินค้า #}
+{% if can_sort %}<p class="small text-secondary mb-2">{% icon "info-circle" %} ลากที่ปุ่ม <span class="drag-handle is-demo" aria-hidden="true">{% icon "three-dots-vertical" %}{% icon "three-dots-vertical" %}</span> เพื่อจัดลำดับ{{ what }} — บนสุดแสดงก่อนในหน้าเว็บ ระบบบันทึกให้ทันที</p>
+{% elif ls.total > 1 %}<p class="small text-secondary mb-2">{% icon "info-circle" %} อยากจัดลำดับ{{ what }}? <a href="?">ล้างการค้นหา/ตัวกรอง/การเรียง</a> แล้วลากที่ปุ่มหน้าชื่อ{{ what }}</p>{% endif %}

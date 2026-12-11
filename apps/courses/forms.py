@@ -176,8 +176,8 @@ class PackageForm(_Bootstrap, forms.ModelForm):
 class CategoryForm(_Bootstrap, forms.ModelForm):
     class Meta:
         model = Category
-        fields = ["name", "slug", "description", "order", "is_active"]
-        labels = {"name": "ชื่อหมวด", "slug": "slug (ใน URL)", "description": "คำอธิบายสั้น", "order": "ลำดับ", "is_active": "แสดงบนเว็บ"}
+        fields = ["name", "slug", "description", "is_active"]
+        labels = {"name": "ชื่อหมวด", "slug": "slug (ใน URL)", "description": "คำอธิบายสั้น", "is_active": "แสดงบนเว็บ"}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -243,19 +243,14 @@ class BundleForm(_Bootstrap, forms.ModelForm):
 class ProductForm(_Bootstrap, forms.ModelForm):
     class Meta:
         model = Product
-        fields = ["title", "subtitle", "kind", "price", "url", "image", "order", "is_published"]
+        fields = ["title", "subtitle", "kind", "price", "url", "image", "is_published"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["price"].help_text = "เว้นว่างได้ ถ้าไม่ต้องการแสดงราคาบนเว็บ"
         self.fields["url"].help_text = "คัดลอกลิงก์จากหน้าสินค้าใน Shopee · เว้นว่าง = ปุ่มพาไปหน้าร้าน Shopee แทน"
         self.fields["image"].help_text = "แนะนำรูปสี่เหลี่ยมจัตุรัส"
-        self.fields["order"].required = False
-        self.fields["order"].help_text = "เลขน้อยแสดงก่อน · เว้นว่าง = ต่อท้าย"
         self._style()
-
-    def clean_order(self):
-        return self.cleaned_data.get("order") or 0
 
     def clean_price(self):
         price = self.cleaned_data.get("price")

@@ -10,6 +10,7 @@ urlpatterns = [
     # การสอน: หมวด
     path("categories/", catalog.category_list, name="category_list"),
     path("categories/new/", catalog.category_form, name="category_add"),
+    path("categories/sort/", catalog.category_sort, name="category_sort"),
     path("categories/<int:category_id>/edit/", catalog.category_form, name="category_edit"),
     path("categories/<int:category_id>/toggle/", catalog.category_toggle, name="category_toggle"),
     path("categories/<int:category_id>/delete/", catalog.category_delete, name="category_delete"),
@@ -27,6 +28,7 @@ urlpatterns = [
     # แพ็กคู่
     path("bundles/", catalog.bundle_list, name="bundle_list"),
     path("bundles/new/", catalog.bundle_form, name="bundle_add"),
+    path("bundles/sort/", catalog.bundle_sort, name="bundle_sort"),
     path("bundles/<int:bundle_id>/edit/", catalog.bundle_form, name="bundle_edit"),
     path("bundles/<int:bundle_id>/toggle/", catalog.bundle_toggle, name="bundle_toggle"),
     path("bundles/<int:bundle_id>/delete/", catalog.bundle_delete, name="bundle_delete"),
@@ -34,6 +36,7 @@ urlpatterns = [
     # สินค้า (ลิงก์ Shopee)
     path("products/", catalog.product_list, name="product_list"),
     path("products/new/", catalog.product_form, name="product_add"),
+    path("products/sort/", catalog.product_sort, name="product_sort"),
     path("products/<int:product_id>/edit/", catalog.product_form, name="product_edit"),
     path("products/<int:product_id>/toggle/", catalog.product_toggle, name="product_toggle"),
     path("products/<int:product_id>/delete/", catalog.product_delete, name="product_delete"),

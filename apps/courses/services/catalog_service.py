@@ -179,6 +179,18 @@ def reorder_courses(ids):
     return _reorder(Course.objects.all(), ids, "คอร์ส")
 
 
+def reorder_categories(ids):
+    return _reorder(Category.objects.all(), ids, "หมวด")
+
+
+def reorder_bundles(ids):
+    return _reorder(Bundle.objects.all(), ids, "แพ็ก")
+
+
+def reorder_products(ids):
+    return _reorder(Product.objects.all(), ids, "สินค้า")
+
+
 def reorder_sections(course: Course, ids):
     return _reorder(Section.objects.filter(course=course), ids, "บท")
 

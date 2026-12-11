@@ -1,5 +1,5 @@
 {% extends "dashboard/base.html" %}
-{% load ui %}
+{% load static ui %}
 {% block dash_title %}หมวดคอร์ส{% endblock %}
 {% block dash_content %}
 <div class="d-flex justify-content-between align-items-end gap-2 mb-3">
@@ -7,13 +7,14 @@
 </div>
 {% url 'dashboard:category_add' as create_url %}
 {% include "dashboard/_toolbar.html" with placeholder="ค้นหาหมวด" create_url=create_url create_label="เพิ่มหมวด" modal=True %}
+{% include "dashboard/_sort_hint.html" with what="หมวด" %}
 <div class="dash-card p-0 table-responsive">
   <table class="table table-hover align-middle mb-0 table-cards">
-    <thead><tr><th>{% sort_th "order" "ลำดับ" %}</th><th>{% sort_th "name" "ชื่อหมวด" %}</th><th>slug</th><th class="text-end">{% sort_th "courses" "คอร์ส" %}</th><th>สถานะ</th><th></th></tr></thead>
-    <tbody>
+    <thead><tr>{% if can_sort %}<th style="width:44px"><span class="visually-hidden">ลำดับ</span></th>{% endif %}<th>{% sort_th "name" "ชื่อหมวด" %}</th><th>slug</th><th class="text-end">{% sort_th "courses" "คอร์ส" %}</th><th>สถานะ</th><th></th></tr></thead>
+    <tbody {% if can_sort %}data-sort="categories" data-sort-url="{% url 'dashboard:category_sort' %}"{% endif %}>
     {% for c in ls.page.object_list %}{% cat_style c.slug as st %}
-      <tr>
-        <td data-label="ลำดับ">{{ c.order }}</td>
+      <tr {% if can_sort %}data-sort-item data-id="{{ c.pk }}"{% endif %}>
+        {% if can_sort %}<td class="no-label"><button type="button" class="drag-handle" aria-label="ลากเพื่อย้ายหมวด {{ c.name }}">{% icon "three-dots-vertical" %}{% icon "three-dots-vertical" %}</button></td>{% endif %}
         <td data-label="หมวด"><span class="d-inline-flex align-items-center gap-2"><span class="icon-chip sm {{ st.0 }}">{% icon st.1 "" %}</span><span class="fw-medium">{{ c.name }}</span></span>{% if c.description %}<div class="small text-secondary">{{ c.description }}</div>{% endif %}</td>
         <td data-label="slug" class="small text-secondary">{{ c.slug }}</td>
         <td data-label="คอร์ส" class="text-end">{{ c.course_count }}</td>
@@ -29,3 +30,4 @@
 </div>
 {% include "partials/_pagination.html" with page=ls.page %}
 {% endblock %}
+{% block extra_js %}{% if can_sort %}<script src="{% static 'js/dash-sort.js' %}" defer></script>{% endif %}{% endblock %}

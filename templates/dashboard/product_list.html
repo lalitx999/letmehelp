@@ -1,5 +1,5 @@
 {% extends "dashboard/base.html" %}
-{% load ui %}
+{% load static ui %}
 {% block dash_title %}สินค้า (Shopee){% endblock %}
 {% block dash_content %}
 <div class="d-flex justify-content-between align-items-end gap-2 mb-3">
@@ -9,12 +9,14 @@
 <p class="small text-secondary">ไฟล์ PDF, Flashcard และหนังสือที่แสดงในหน้า “สินค้าทั้งหมด” · ลูกค้ากดแล้วไปซื้อและจ่ายเงินที่ Shopee ระบบเว็บไม่ได้รับเงินหรือส่งสินค้าเอง</p>
 {% url 'dashboard:product_add' as create_url %}
 {% include "dashboard/_toolbar.html" with placeholder="ค้นหาสินค้า" filters=filters_ui create_url=create_url create_label="เพิ่มสินค้า" modal=True %}
+{% include "dashboard/_sort_hint.html" with what="สินค้า" %}
 <div class="dash-card p-0 table-responsive">
   <table class="table table-hover align-middle mb-0 table-cards">
-    <thead><tr><th>{% sort_th "title" "ชื่อสินค้า" %}</th><th>หมวด</th><th class="text-end">{% sort_th "price" "ราคา" %}</th><th>ลิงก์ Shopee</th><th>สถานะ</th><th></th></tr></thead>
-    <tbody>
+    <thead><tr>{% if can_sort %}<th style="width:44px"><span class="visually-hidden">ลำดับ</span></th>{% endif %}<th>{% sort_th "title" "ชื่อสินค้า" %}</th><th>หมวด</th><th class="text-end">{% sort_th "price" "ราคา" %}</th><th>ลิงก์ Shopee</th><th>สถานะ</th><th></th></tr></thead>
+    <tbody {% if can_sort %}data-sort="products" data-sort-url="{% url 'dashboard:product_sort' %}"{% endif %}>
     {% for p in ls.page.object_list %}
-      <tr>
+      <tr {% if can_sort %}data-sort-item data-id="{{ p.pk }}"{% endif %}>
+        {% if can_sort %}<td class="no-label"><button type="button" class="drag-handle" aria-label="ลากเพื่อย้ายสินค้า {{ p.title }}">{% icon "three-dots-vertical" %}{% icon "three-dots-vertical" %}</button></td>{% endif %}
         <td data-label="สินค้า" class="wrap"><span class="fw-medium">{{ p.title }}</span>{% if p.subtitle %}<div class="small text-secondary">{{ p.subtitle }}</div>{% endif %}</td>
         <td data-label="หมวด"><span class="chip">{{ p.get_kind_display }}</span></td>
         <td data-label="ราคา" class="text-end">{% if p.price %}฿{{ p.price|floatformat:"-2g" }}{% else %}<span class="text-secondary">ไม่แสดง</span>{% endif %}</td>
@@ -25,9 +27,10 @@
           <button class="btn btn-sm btn-outline-danger" data-post-url="{% url 'dashboard:product_delete' p.pk %}" data-confirm="ย้ายสินค้า “{{ p.title }}” ไปถังขยะ?" data-danger aria-label="ลบ">{% icon "trash3" %}</button>
         </span></td>
       </tr>
-    {% empty %}<tr><td colspan="6">{% include "dashboard/_empty.html" with text="ยังไม่มีสินค้า" hint="กดเพิ่มสินค้า แล้ววางลิงก์จาก Shopee" icon="bag" %}</td></tr>{% endfor %}
+    {% empty %}<tr><td colspan="7">{% include "dashboard/_empty.html" with text="ยังไม่มีสินค้า" hint="กดเพิ่มสินค้า แล้ววางลิงก์จาก Shopee" icon="bag" %}</td></tr>{% endfor %}
     </tbody>
   </table>
 </div>
 {% include "partials/_pagination.html" with page=ls.page %}
 {% endblock %}
+{% block extra_js %}{% if can_sort %}<script src="{% static 'js/dash-sort.js' %}" defer></script>{% endif %}{% endblock %}

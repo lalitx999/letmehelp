@@ -16,12 +16,26 @@ from apps.dashboard.selectors.list_params import paginate
 from django.db.models import Count, Q
 
 
+def _can_sort(ls):
+    """ลากจัดลำดับได้เมื่อเห็นครบทุกรายการตามลำดับจริง (ไม่ค้นหา/กรอง/เรียงแบบอื่น และอยู่หน้าเดียว)"""
+    return not ls.q and not ls.filters and ls.sort == "order" and ls.page.paginator.num_pages == 1
+
+
+def _sort_ids(request):
+    return json.loads(request.body or "{}").get("ids") or []
+
+
 # ---------- หมวดคอร์ส ----------
 @staff_required
 def category_list(request):
     qs = Category.objects.annotate(course_count=Count("courses", filter=Q(courses__deleted_at__isnull=True)))
-    ls = paginate(request, qs, search=("name", "slug"), sorts={"order": ("order", "name"), "name": ("name",), "courses": ("course_count",)}, default_sort="order", per_page=50)
-    return render(request, "dashboard/category_list.html", {"ls": ls})
+    ls = paginate(request, qs, search=("name", "slug"), sorts={"order": ("order", "name"), "name": ("name",), "courses": ("course_count",)}, default_sort="order", per_page=200)
+    return render(request, "dashboard/category_list.html", {"ls": ls, "can_sort": _can_sort(ls)})
+
+
+@json_action
+def category_sort(request):
+    return svc.reorder_categories(_sort_ids(request))
 
 
 @staff_required
@@ -50,8 +64,13 @@ def bundle_list(request):
     qs = Bundle.objects.prefetch_related(Prefetch("courses", queryset=Course.objects.only("id", "title", "price", "promo_price", "promo_ends_on", "order", "deleted_at"))).annotate(
         sold=Count("orders", filter=Q(orders__status="paid"))
     )
-    ls = paginate(request, qs, search=("title", "slug"), sorts={"order": ("order", "-created_at"), "price": ("price",), "sold": ("sold",)}, default_sort="order", per_page=50)
-    return render(request, "dashboard/bundle_list.html", {"ls": ls})
+    ls = paginate(request, qs, search=("title", "slug"), sorts={"order": ("order", "-created_at"), "price": ("price",), "sold": ("sold",)}, default_sort="order", per_page=200)
+    return render(request, "dashboard/bundle_list.html", {"ls": ls, "can_sort": _can_sort(ls)})
+
+
+@json_action
+def bundle_sort(request):
+    return svc.reorder_bundles(_sort_ids(request))
 
 
 @staff_required
@@ -76,8 +95,13 @@ def bundle_delete(request, bundle_id):
 @staff_required
 def product_list(request):
     ls = paginate(request, Product.objects.all(), search=("title", "subtitle"), filters={"kind": "kind"},
-                  sorts={"order": ("order", "-created_at"), "title": ("title",), "price": ("price",)}, default_sort="order", per_page=50)
-    return render(request, "dashboard/product_list.html", {"ls": ls, "filters_ui": [("kind", "หมวด", Product.Kind.choices)]})
+                  sorts={"order": ("order", "-created_at"), "title": ("title",), "price": ("price",)}, default_sort="order", per_page=200)
+    return render(request, "dashboard/product_list.html", {"ls": ls, "can_sort": _can_sort(ls), "filters_ui": [("kind", "หมวด", Product.Kind.choices)]})
+
+
+@json_action
+def product_sort(request):
+    return svc.reorder_products(_sort_ids(request))
 
 
 @staff_required
@@ -113,8 +137,7 @@ def course_list(request):
     )
     return render(request, "dashboard/course_list.html", {
         "ls": ls,
-        # ลากจัดลำดับได้เมื่อเห็นคอร์สครบทุกตัวตามลำดับจริง (ไม่ค้นหา/กรอง/เรียงแบบอื่น และอยู่หน้าเดียว)
-        "can_sort": not ls.q and not ls.filters and ls.sort == "order" and ls.page.paginator.num_pages == 1,
+        "can_sort": _can_sort(ls),
         "filters_ui": [
             ("category", "หมวด", list(Category.objects.values_list("id", "name"))),
             ("status", "สถานะ", [("published", "เผยแพร่"), ("draft", "ฉบับร่าง")]),
@@ -217,8 +240,7 @@ def course_reorder(request, course_id):
 @json_action
 def course_sort(request):
     """ลากวางลำดับคอร์ส: {"kind": "courses", "ids": [...]}"""
-    body = json.loads(request.body or "{}")
-    return svc.reorder_courses(body.get("ids") or [])
+    return svc.reorder_courses(_sort_ids(request))
 
 
 @json_action

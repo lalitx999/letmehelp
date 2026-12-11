@@ -1,5 +1,5 @@
 {% extends "dashboard/base.html" %}
-{% load ui %}
+{% load static ui %}
 {% block dash_title %}แพ็กคู่{% endblock %}
 {% block dash_content %}
 <div class="d-flex justify-content-between align-items-end gap-2 mb-3">
@@ -8,12 +8,14 @@
 <p class="small text-secondary">ขายหลายคอร์สในราคาเดียว · สลิปผ่านแล้วระบบเปิดสิทธิ์ทุกคอร์สในแพ็กพร้อมกัน (คอร์สที่นักเรียนมีอยู่แล้วจะต่ออายุให้) · แสดงในหน้าคอร์สทั้งหมดและหน้ารายละเอียดของแต่ละคอร์สในแพ็ก</p>
 {% url 'dashboard:bundle_add' as create_url %}
 {% include "dashboard/_toolbar.html" with placeholder="ค้นหาแพ็ก" create_url=create_url create_label="สร้างแพ็กคู่" modal=True %}
+{% include "dashboard/_sort_hint.html" with what="แพ็ก" %}
 <div class="dash-card p-0 table-responsive">
   <table class="table table-hover align-middle mb-0 table-cards">
-    <thead><tr><th>ชื่อแพ็ก</th><th class="text-end">{% sort_th "price" "ราคา" %}</th><th class="text-end">ซื้อแยก</th><th class="text-end">{% sort_th "sold" "ขายแล้ว" %}</th><th>สถานะ</th><th></th></tr></thead>
-    <tbody>
+    <thead><tr>{% if can_sort %}<th style="width:44px"><span class="visually-hidden">ลำดับ</span></th>{% endif %}<th>ชื่อแพ็ก</th><th class="text-end">{% sort_th "price" "ราคา" %}</th><th class="text-end">ซื้อแยก</th><th class="text-end">{% sort_th "sold" "ขายแล้ว" %}</th><th>สถานะ</th><th></th></tr></thead>
+    <tbody {% if can_sort %}data-sort="bundles" data-sort-url="{% url 'dashboard:bundle_sort' %}"{% endif %}>
     {% for b in ls.page.object_list %}
-      <tr>
+      <tr {% if can_sort %}data-sort-item data-id="{{ b.pk }}"{% endif %}>
+        {% if can_sort %}<td class="no-label"><button type="button" class="drag-handle" aria-label="ลากเพื่อย้ายแพ็ก {{ b.title }}">{% icon "three-dots-vertical" %}{% icon "three-dots-vertical" %}</button></td>{% endif %}
         <td data-label="แพ็ก" class="wrap"><span class="fw-medium">{{ b.title }}</span><div class="small text-secondary">{% for c in b.course_list %}{{ c.title }}{% if not forloop.last %} + {% endif %}{% endfor %} · {{ b.access_days|package_days }}</div></td>
         <td data-label="ราคา" class="text-end fw-semibold">฿{{ b.price|floatformat:"-2g" }}</td>
         <td data-label="ซื้อแยก" class="text-end small">฿{{ b.separate_total|floatformat:"-2g" }}{% if b.savings %}<div class="text-success">ประหยัด ฿{{ b.savings|floatformat:"-2g" }}</div>{% endif %}</td>
@@ -25,9 +27,10 @@
           <button class="btn btn-sm btn-outline-danger" data-post-url="{% url 'dashboard:bundle_delete' b.pk %}" data-confirm="ย้ายแพ็ก “{{ b.title }}” ไปถังขยะ? (คนที่ซื้อแล้วยังเรียนได้ตามปกติ)" data-danger aria-label="ลบ">{% icon "trash3" %}</button>
         </span></td>
       </tr>
-    {% empty %}<tr><td colspan="6">{% include "dashboard/_empty.html" with text="ยังไม่มีแพ็กคู่" hint="กดสร้างแพ็กคู่ แล้วเลือกคอร์สอย่างน้อย 2 คอร์ส" icon="box-seam" %}</td></tr>{% endfor %}
+    {% empty %}<tr><td colspan="7">{% include "dashboard/_empty.html" with text="ยังไม่มีแพ็กคู่" hint="กดสร้างแพ็กคู่ แล้วเลือกคอร์สอย่างน้อย 2 คอร์ส" icon="box-seam" %}</td></tr>{% endfor %}
     </tbody>
   </table>
 </div>
 {% include "partials/_pagination.html" with page=ls.page %}
 {% endblock %}
+{% block extra_js %}{% if can_sort %}<script src="{% static 'js/dash-sort.js' %}" defer></script>{% endif %}{% endblock %}

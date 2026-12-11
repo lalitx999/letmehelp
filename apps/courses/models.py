@@ -26,6 +26,8 @@ class Category(SoftDeleteModel):
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.name, allow_unicode=True)
+        if self._state.adding and not self.order:
+            self.order = (Category.all_objects.aggregate(m=models.Max("order"))["m"] or 0) + 1
         super().save(*args, **kwargs)
 
 
