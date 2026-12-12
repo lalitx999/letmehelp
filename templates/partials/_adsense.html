@@ -1,0 +1,3 @@
+{% load static %}{# Google AdSense: meta ไว้ให้ Google ยืนยันเว็บ · ตัวสคริปต์โฆษณาโหลดโดย ads.js เมื่อผู้ใช้กด "ยอมรับทั้งหมด" เท่านั้น #}
+{% if ADSENSE_CLIENT %}<meta name="google-adsense-account" content="{{ ADSENSE_CLIENT }}">
+<script src="{% static 'js/ads.js' %}" data-client="{{ ADSENSE_CLIENT }}" defer></script>{% endif %}

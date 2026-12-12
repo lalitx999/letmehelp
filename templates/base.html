@@ -31,6 +31,7 @@
   <!-- defer ในหัวหน้า: ไม่บล็อกการแสดงผล และรันก่อนสคริปต์ defer อื่นในหน้า (ลำดับตามเอกสาร) -->
   <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}" defer></script>
   <script src="{% static 'js/site.js' %}" defer></script>
+  {% block ads %}{% endblock %}
   {% block extra_head %}{% endblock %}
 </head>
 <body data-icons="{% static 'vendor/bootstrap-icons/icons.svg' %}" class="{% block body_class %}{% if user.is_authenticated %}has-tabbar{% endif %}{% endblock %}">

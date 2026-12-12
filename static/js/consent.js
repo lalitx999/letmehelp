@@ -1,5 +1,5 @@
 // คุกกี้: จำตัวเลือกของผู้ใช้ใน cookie `lmh_consent` (all | necessary) 180 วัน
-// ตอนนี้เว็บไม่มีคุกกี้วิเคราะห์/โฆษณา ตัวเลือกนี้ใช้คุมสคริปต์เสริมที่อาจเพิ่มภายหลัง: ให้เช็ก LMH.consent.allows("analytics") ก่อนโหลดเสมอ
+// เว็บไม่มีคุกกี้วิเคราะห์ · โฆษณา (Google AdSense) โหลดโดย ads.js เมื่อ LMH.consent.allows("ads") เท่านั้น · สคริปต์เสริมใหม่ๆ ให้เช็ก allows() ก่อนโหลดเสมอ
 (function () {
   const NAME = "lmh_consent", DAYS = 180;
   const read = () => {

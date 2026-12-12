@@ -1,6 +1,7 @@
 """PWA · คุกกี้ · นโยบาย/ข้อกำหนด · Footer · การยอมรับข้อกำหนดตอนสมัคร"""
 import json
 
+from django.conf import settings
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -137,6 +138,34 @@ class FooterAndCookieBannerTests(TestCase):
         self.assertIn("https://tiktok.com/@letmehelp", html)
         self.assertNotIn('aria-label="Instagram"', html)
         self.assertIn('rel="noopener noreferrer me"', html)
+
+    def test_adsense_only_on_public_pages_and_gated_by_consent(self):
+        for url in (reverse("core:home"), reverse("courses:list"), reverse("core:privacy")):
+            html = self.client.get(url).content.decode()
+            self.assertIn('name="google-adsense-account" content="ca-pub-1612280707723833"', html, url)
+            self.assertIn("js/ads.js", html, url)
+            self.assertNotIn("pagead2.googlesyndication.com", html, url)  # สคริปต์โฆษณาไม่ถูกฝังตรงๆ รอ consent
+        js = (settings.BASE_DIR / "static/js/ads.js").read_text()
+        self.assertIn('allows("ads")', js)
+        self.assertIn("pagead2.googlesyndication.com/pagead/js/adsbygoogle.js", js)
+
+    def test_no_ads_on_private_pages(self):
+        self.assertNotContains(self.client.get(reverse("accounts:login")), "ads.js")
+        a = User.objects.create_user("a@x.com", "pw-12345678", full_name="A", phone="0800000000", is_staff=True)
+        self.client.force_login(a)
+        self.assertNotContains(self.client.get(reverse("dashboard:overview")), "ads.js")
+
+    @override_settings(ADSENSE_CLIENT="")
+    def test_adsense_can_be_turned_off(self):
+        self.assertNotContains(self.client.get(reverse("core:home")), "ads.js")
+        self.assertEqual(self.client.get("/ads.txt").content, b"")
+
+    def test_ads_txt_and_privacy_mention_adsense(self):
+        r = self.client.get("/ads.txt")
+        self.assertEqual(r.content.decode(), "google.com, pub-1612280707723833, DIRECT, f08c47fec0942fa0\n")
+        self.assertEqual(r["Content-Type"].split(";")[0], "text/plain")
+        self.assertContains(self.client.get(reverse("core:privacy")), "Google AdSense")
+        self.assertContains(self.client.get(reverse("core:home")), "คุกกี้โฆษณาของ Google AdSense")
 
     def test_admin_dashboard_has_no_cookie_banner(self):
         a = User.objects.create_user("a@x.com", "pw-12345678", full_name="A", phone="0800000000", is_staff=True)

@@ -8,6 +8,7 @@ def site(request):
     return {
         "SITE_NAME": settings.SITE_NAME,
         "SITE_URL": settings.SITE_URL,
+        "ADSENSE_CLIENT": settings.ADSENSE_CLIENT,
         "LINE_CONTACT_URL": get("LINE_CONTACT_URL"),
         "SHOPEE_URL": get("SHOPEE_URL"),
         "ANNOUNCEMENT": get("ANNOUNCEMENT"),

@@ -55,6 +55,13 @@ def robots_txt(request):
     return HttpResponse(body, content_type="text/plain")
 
 
+def ads_txt(request):
+    """ads.txt ของ Google AdSense — บอกผู้ซื้อโฆษณาว่าเว็บนี้ขายพื้นที่ผ่านบัญชีไหน (ว่าง = ปิดโฆษณา)"""
+    client = settings.ADSENSE_CLIENT
+    body = f"google.com, {client.removeprefix('ca-')}, DIRECT, f08c47fec0942fa0\n" if client else ""
+    return HttpResponse(body, content_type="text/plain")
+
+
 def google_verification(request):
     """ไฟล์ยืนยันความเป็นเจ้าของเว็บกับ Google Search Console (ต้องคงไว้ ไม่งั้นการยืนยันหลุด)"""
     return HttpResponse("google-site-verification: googleba8cfb64b6729ff3.html", content_type="text/html")
@@ -104,7 +111,7 @@ def offline(request):
     return render(request, "core/offline.html")
 
 
-POLICY_UPDATED = "14 พฤศจิกายน 2569"  # แก้วันที่ทุกครั้งที่ปรับเนื้อหานโยบาย/ข้อกำหนด
+POLICY_UPDATED = "12 ธันวาคม 2569"  # แก้วันที่ทุกครั้งที่ปรับเนื้อหานโยบาย/ข้อกำหนด
 
 
 def privacy(request):

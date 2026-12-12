@@ -20,6 +20,7 @@ urlpatterns = [
     path("privacy/", views.privacy, name="privacy"),
     path("terms/", views.terms, name="terms"),
     path("robots.txt", views.robots_txt, name="robots"),
+    path("ads.txt", views.ads_txt, name="ads_txt"),
     path("googleba8cfb64b6729ff3.html", views.google_verification, name="google_verification"),
     path("manifest.webmanifest", views.manifest, name="manifest"),
     path("sw.js", views.service_worker, name="sw"),
