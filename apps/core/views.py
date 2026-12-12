@@ -55,6 +55,11 @@ def robots_txt(request):
     return HttpResponse(body, content_type="text/plain")
 
 
+def google_verification(request):
+    """ไฟล์ยืนยันความเป็นเจ้าของเว็บกับ Google Search Console (ต้องคงไว้ ไม่งั้นการยืนยันหลุด)"""
+    return HttpResponse("google-site-verification: googleba8cfb64b6729ff3.html", content_type="text/html")
+
+
 @cache_control(max_age=3600)
 def manifest(request):
     """PWA manifest — ให้เพิ่มเว็บเป็นไอคอนบนหน้าจอมือถือได้"""

@@ -203,6 +203,11 @@ class AccessControlTests(BaseCase):
             self.assertEqual(self.client.get(reverse(name, args=args)).status_code, 200, name)
         self.assertEqual(self.client.get("/sitemap.xml").status_code, 200)
 
+    def test_google_search_console_verification_file(self):
+        r = self.client.get("/googleba8cfb64b6729ff3.html")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.content.decode(), "google-site-verification: googleba8cfb64b6729ff3.html")
+
     def test_list_query_counts_are_constant(self):
         for i in range(5):
             Course.objects.create(category=self.course.category, title=f"x{i}", slug=f"x{i}", price=1, is_published=True)
