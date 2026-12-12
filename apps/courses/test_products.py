@@ -174,13 +174,21 @@ class BundleBookButtonTests(TestCase):
         self.bundle = Bundle.objects.create(title="แพ็กทดสอบ", slug="pack", price=900, is_published=True)
         self.bundle.courses.set(self.courses)
 
-    def test_button_only_when_link_set(self):
+    def test_button_uses_book_link_else_shop_else_hidden(self):
         url = reverse("courses:bundle", args=["pack"])
-        self.assertNotContains(self.client.get(url), "สั่งซื้อหนังสือเล่ม")
-        Bundle.objects.filter(pk=self.bundle.pk).update(book_url="https://shopee.co.th/pack-book")
-        r = self.client.get(url)
-        self.assertContains(r, "สั่งซื้อหนังสือเล่ม (Shopee)")
-        self.assertContains(r, 'href="https://shopee.co.th/pack-book"')
+        with override_settings(SHOPEE_URL=SHOP):
+            cache.clear()
+            r = self.client.get(url)  # ยังไม่ใส่ลิงก์หนังสือ → ปุ่มพาไปหน้าร้าน
+            self.assertContains(r, "สั่งซื้อหนังสือเล่ม (Shopee)")
+            self.assertContains(r, f'href="{SHOP}"')
+            Bundle.objects.filter(pk=self.bundle.pk).update(book_url="https://shopee.co.th/pack-book")
+            r = self.client.get(url)  # ใส่ลิงก์หนังสือแล้ว → ใช้ลิงก์นั้น
+            self.assertContains(r, 'href="https://shopee.co.th/pack-book"')
+            self.assertNotContains(r, f'href="{SHOP}"')
+        Bundle.objects.filter(pk=self.bundle.pk).update(book_url="")
+        with override_settings(SHOPEE_URL=""):
+            cache.clear()
+            self.assertNotContains(self.client.get(url), "สั่งซื้อหนังสือเล่ม")  # ไม่มีทั้งลิงก์หนังสือและลิงก์ร้าน → ไม่โชว์ปุ่ม
 
     def test_dashboard_form_requires_https(self):
         admin = User.objects.create_user("a@x.com", "pw-12345678", full_name="A", phone="0822222222", is_staff=True)

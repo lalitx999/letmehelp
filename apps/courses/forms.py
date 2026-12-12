@@ -211,7 +211,7 @@ class BundleForm(_Bootstrap, forms.ModelForm):
         self.fields["price"].help_text = "หน้าเว็บคำนวณ \"ประหยัด ฿...\" ให้เอง เทียบกับราคารวมถ้าซื้อแยก (ใช้ราคาโปรถ้ายังไม่หมดเขต)"
         self.fields["access_days"].help_text = "อายุของทุกคอร์สในแพ็ก เช่น 365 = 1 ปี"
         self.fields["thumbnail"].help_text = "ไม่ใส่ = ใช้โปสเตอร์ของคอร์สในแพ็กวางคู่กัน"
-        self.fields["book_url"].help_text = "ลิงก์หนังสือเล่มชุดคู่ใน Shopee (ถ้ามี) จะแสดงปุ่ม 'สั่งซื้อหนังสือเล่ม (Shopee)' ในหน้าแพ็ก · เว้นว่าง = ไม่แสดงปุ่ม"
+        self.fields["book_url"].help_text = "ลิงก์หนังสือเล่มชุดคู่ใน Shopee (ถ้ามี) จะใช้กับปุ่ม 'สั่งซื้อหนังสือเล่ม (Shopee)' ในหน้าแพ็ก · เว้นว่าง = ปุ่มพาไปหน้าร้าน Shopee แทน"
         self.fields["slug"].required = False
         self.fields["slug"].help_text = "ใช้ใน URL เช่น tgat-a-level เว้นว่างเพื่อสร้างอัตโนมัติ"
         self._style()

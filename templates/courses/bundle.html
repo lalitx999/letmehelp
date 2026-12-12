@@ -27,7 +27,8 @@
           </div>
           <div class="d-flex flex-wrap gap-2 mt-3">
             <a href="{% url 'payments:checkout_bundle' bundle.slug %}" class="btn btn-dark btn-lg">ซื้อแพ็กคู่นี้ {% icon "arrow-right" "icon-arrow" %}</a>
-            {% if bundle.book_url %}<a href="{{ bundle.book_url }}" target="_blank" rel="noopener noreferrer sponsored" class="btn btn-outline-dark btn-lg">{% icon "book" %} สั่งซื้อหนังสือเล่ม (Shopee)</a>{% endif %}
+            {% firstof bundle.book_url SHOPEE_URL as book_href %}
+            {% if book_href %}<a href="{{ book_href }}" target="_blank" rel="noopener noreferrer sponsored" class="btn btn-outline-dark btn-lg">{% icon "book" %} สั่งซื้อหนังสือเล่ม (Shopee)</a>{% endif %}
             {% if LINE_CONTACT_URL %}<a href="{{ LINE_CONTACT_URL }}" target="_blank" rel="noopener" class="btn btn-glass btn-lg">{% icon "chat-dots" %} สอบถามทาง LINE</a>{% endif %}
           </div>
           {% if not user.is_authenticated %}<p class="small text-secondary mt-2 mb-0">{% icon "lock" %} ต้องเข้าสู่ระบบก่อนชำระเงิน</p>{% endif %}
