@@ -1,3 +1,4 @@
+from django.core.validators import FileExtensionValidator
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
@@ -96,6 +97,7 @@ class Bundle(SoftDeleteModel):
     price = models.DecimalField("ราคาแพ็ก (บาท)", max_digits=9, decimal_places=2)
     access_days = models.PositiveIntegerField("อายุคอร์ส (วัน)", default=365)
     thumbnail = models.ImageField("รูปโปสเตอร์แพ็ก", upload_to="bundles/", blank=True)
+    book_url = models.URLField("ลิงก์ซื้อหนังสือเล่ม (Shopee)", max_length=500, blank=True)
     is_published = models.BooleanField("เปิดขาย", default=False)
     order = models.PositiveSmallIntegerField("ลำดับ", default=0)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -145,6 +147,7 @@ class Product(SoftDeleteModel):
     image = models.ImageField("รูปสินค้า", upload_to="products/", blank=True)
     price = models.DecimalField("ราคา (บาท)", max_digits=9, decimal_places=2, null=True, blank=True)
     url = models.URLField("ลิงก์สินค้าใน Shopee", max_length=500, blank=True)
+    sample_file = models.FileField("ไฟล์ตัวอย่าง (PDF)", upload_to="products/samples/", blank=True, validators=[FileExtensionValidator(["pdf"])])
     is_published = models.BooleanField("แสดงบนเว็บ", default=True)
     order = models.PositiveSmallIntegerField("ลำดับ", default=0)
     created_at = models.DateTimeField(auto_now_add=True)

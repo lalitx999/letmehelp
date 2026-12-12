@@ -1,6 +1,6 @@
-{% load ui %}{# การ์ดสินค้า (หน้า /products/) — p = Product · ไม่มีลิงก์เฉพาะสินค้า = ไปหน้าร้าน #}
+{% load ui %}{# การ์ดสินค้า (หน้า /products/) — p = Product · ไม่มีลิงก์เฉพาะสินค้า = ไปหน้าร้าน · ปุ่มซื้อคลุมทั้งการ์ด (stretched-link) ปุ่มไฟล์ตัวอย่างอยู่เหนืออีกชั้น #}
 {% firstof p.url SHOPEE_URL as href %}
-<{% if href %}a href="{{ href }}" target="_blank" rel="noopener noreferrer sponsored"{% else %}div{% endif %} class="product-card">
+<div class="product-card">
   <span class="product-art">
     {% if p.image %}<img src="{{ p.image.url }}" alt="" loading="lazy">{% else %}<span class="big">{% icon p.icon "" %}</span>{% endif %}
   </span>
@@ -9,6 +9,11 @@
     <b class="product-title">{{ p.title }}</b>
     {% if p.subtitle %}<span class="small text-secondary">{{ p.subtitle }}</span>{% endif %}
     {% if p.price %}<span class="product-price">฿{{ p.price|floatformat:"-2g" }}</span>{% endif %}
-    {% if href %}<span class="btn btn-dark btn-sm product-buy">{% icon "bag" %} ซื้อใน Shopee</span>{% endif %}
+    {% if href or p.sample_file %}
+    <span class="product-actions">
+      {% if p.sample_file %}<a href="{{ p.sample_file.url }}" target="_blank" rel="noopener" class="btn btn-outline-dark btn-sm product-sample">{% icon "file-earmark-pdf" %} ดูไฟล์ตัวอย่าง</a>{% endif %}
+      {% if href %}<a href="{{ href }}" target="_blank" rel="noopener noreferrer sponsored" class="btn btn-dark btn-sm product-buy stretched-link">{% icon "bag" %} ซื้อใน Shopee</a>{% endif %}
+    </span>
+    {% endif %}
   </span>
-</{% if href %}a{% else %}div{% endif %}>
+</div>

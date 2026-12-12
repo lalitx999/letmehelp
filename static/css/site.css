@@ -1027,15 +1027,17 @@ body.is-sorting, body.is-sorting * { cursor: grabbing !important; user-select: n
 .bundle-body > .chip { align-self: flex-start; }
 
 /* การ์ดสินค้า (ลิงก์ Shopee) */
-.product-card { display: flex; flex-direction: column; height: 100%; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-md); padding: .5rem; box-shadow: var(--shadow-sm); transition: transform .45s var(--ease), box-shadow .35s; }
-a.product-card:hover { color: var(--ink); transform: translateY(-4px); box-shadow: var(--shadow-md); }
+.product-card { position: relative; display: flex; flex-direction: column; height: 100%; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-md); padding: .5rem; box-shadow: var(--shadow-sm); transition: transform .45s var(--ease), box-shadow .35s; }
+.product-card:has(.product-buy):hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
 .product-art { display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; border-radius: calc(var(--r-md) - .35rem); background: var(--panel); }
 .product-art img { width: 100%; height: 100%; object-fit: contain; }
 .product-art .big { font-size: 3rem; color: var(--lmh-blue); }
 .product-body { display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; flex: 1; padding: .65rem .35rem .25rem; }
 .product-title { line-height: 1.35; }
 .product-price { font-size: 1.2rem; font-weight: 700; color: var(--lmh-red); }
-.product-buy { margin-top: auto; align-self: stretch; justify-content: center; }
+.product-actions { display: flex; flex-direction: column; gap: .4rem; margin-top: auto; align-self: stretch; padding-top: .35rem; }
+.product-actions .btn { justify-content: center; }
+.product-sample { position: relative; z-index: 2; }
 /* ปุ่มเลือกหมวด 4 ปุ่ม: มือถือซ่อนไอคอนและบีบระยะให้อยู่แถวเดียว */
 @media (max-width: 575.98px) {
   .seg-compact { gap: .1rem; }

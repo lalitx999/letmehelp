@@ -5,6 +5,9 @@ from .models import Bundle, Category, Course, CoursePackage, Lesson, LessonAttac
 from .services.youtube import extract_youtube_id
 
 
+SAMPLE_MAX_MB = 15
+
+
 class _Bootstrap:
     def _style(self):
         for f in self.fields.values():
@@ -197,7 +200,7 @@ class CategoryForm(_Bootstrap, forms.ModelForm):
 class BundleForm(_Bootstrap, forms.ModelForm):
     class Meta:
         model = Bundle
-        fields = ["title", "subtitle", "courses", "slug", "price", "access_days", "thumbnail", "is_published"]
+        fields = ["title", "subtitle", "courses", "slug", "price", "access_days", "thumbnail", "book_url", "is_published"]
         widgets = {"courses": forms.CheckboxSelectMultiple}
         labels = {"slug": "ลิงก์แพ็ก (slug)"}
 
@@ -208,6 +211,7 @@ class BundleForm(_Bootstrap, forms.ModelForm):
         self.fields["price"].help_text = "หน้าเว็บคำนวณ \"ประหยัด ฿...\" ให้เอง เทียบกับราคารวมถ้าซื้อแยก (ใช้ราคาโปรถ้ายังไม่หมดเขต)"
         self.fields["access_days"].help_text = "อายุของทุกคอร์สในแพ็ก เช่น 365 = 1 ปี"
         self.fields["thumbnail"].help_text = "ไม่ใส่ = ใช้โปสเตอร์ของคอร์สในแพ็กวางคู่กัน"
+        self.fields["book_url"].help_text = "ลิงก์หนังสือเล่มชุดคู่ใน Shopee (ถ้ามี) จะแสดงปุ่ม 'สั่งซื้อหนังสือเล่ม (Shopee)' ในหน้าแพ็ก · เว้นว่าง = ไม่แสดงปุ่ม"
         self.fields["slug"].required = False
         self.fields["slug"].help_text = "ใช้ใน URL เช่น tgat-a-level เว้นว่างเพื่อสร้างอัตโนมัติ"
         self._style()
@@ -220,6 +224,12 @@ class BundleForm(_Bootstrap, forms.ModelForm):
         if Bundle.all_objects.filter(slug=slug).exclude(pk=self.instance.pk).exists():
             raise forms.ValidationError("slug นี้ถูกใช้แล้ว (อาจอยู่ในถังขยะ) กรุณาระบุเอง")
         return slug
+
+    def clean_book_url(self):
+        url = (self.cleaned_data.get("book_url") or "").strip()
+        if url and not url.startswith("https://"):
+            raise forms.ValidationError("ลิงก์ต้องขึ้นต้นด้วย https://")
+        return url
 
     def clean_courses(self):
         courses = self.cleaned_data["courses"]
@@ -243,14 +253,26 @@ class BundleForm(_Bootstrap, forms.ModelForm):
 class ProductForm(_Bootstrap, forms.ModelForm):
     class Meta:
         model = Product
-        fields = ["title", "subtitle", "kind", "price", "url", "image", "is_published"]
+        fields = ["title", "subtitle", "kind", "price", "url", "image", "sample_file", "is_published"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["price"].help_text = "เว้นว่างได้ ถ้าไม่ต้องการแสดงราคาบนเว็บ"
         self.fields["url"].help_text = "คัดลอกลิงก์จากหน้าสินค้าใน Shopee · เว้นว่าง = ปุ่มพาไปหน้าร้าน Shopee แทน"
         self.fields["image"].help_text = "แนะนำรูปสี่เหลี่ยมจัตุรัส"
+        self.fields["sample_file"].help_text = f"ไฟล์ PDF ตัวอย่างให้ลูกค้าดูก่อนซื้อ (ไม่เกิน {SAMPLE_MAX_MB} MB) — แสดงปุ่ม 'ดูไฟล์ตัวอย่าง' บนการ์ดสินค้า · เว้นว่าง = ไม่แสดงปุ่ม · ควรเป็นแค่บางหน้า ไม่ใช่ไฟล์เต็ม"
         self._style()
+
+    def clean_sample_file(self):
+        f = self.cleaned_data.get("sample_file")
+        if f and hasattr(f, "content_type"):  # ไฟล์ที่เพิ่งอัปโหลด (ไฟล์เดิมที่เก็บไว้แล้วไม่ต้องตรวจซ้ำ)
+            if f.size > SAMPLE_MAX_MB * 1024 * 1024:
+                raise forms.ValidationError(f"ไฟล์ใหญ่เกิน {SAMPLE_MAX_MB} MB")
+            head = f.read(5)
+            f.seek(0)
+            if head != b"%PDF-":
+                raise forms.ValidationError("ไม่ใช่ไฟล์ PDF ที่ถูกต้อง")
+        return f
 
     def clean_price(self):
         price = self.cleaned_data.get("price")
