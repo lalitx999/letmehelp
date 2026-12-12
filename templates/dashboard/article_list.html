@@ -1,0 +1,34 @@
+{% extends "dashboard/base.html" %}
+{% load ui %}
+{% block dash_title %}บทความ{% endblock %}
+{% block dash_content %}
+<div class="d-flex justify-content-between align-items-end gap-2 mb-3">
+  <div><span class="lbl d-block mb-1">เนื้อหา</span><h1 class="h3 mb-0">บทความ <span class="text-secondary fs-6 fw-normal">({{ ls.total }})</span></h1></div>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'articles:list' %}" target="_blank" rel="noopener">{% icon "box-arrow-up-right" %} ดูหน้าเว็บ</a>
+</div>
+<p class="small text-secondary">บทความความรู้ฟรีที่แสดงในหน้า “บทความ” — ช่วยให้เว็บถูกค้นเจอใน Google และเป็นเนื้อหาที่ Google AdSense ใช้พิจารณา · <b>ฉบับร่าง</b> เห็นเฉพาะแอดมิน กดป้ายสถานะเพื่อเผยแพร่</p>
+{% url 'dashboard:article_add' as create_url %}
+{% include "dashboard/_toolbar.html" with placeholder="ค้นหาบทความ" filters=filters_ui create_url=create_url create_label="เขียนบทความ" modal=True %}
+<div class="dash-card p-0 table-responsive">
+  <table class="table table-hover align-middle mb-0 table-cards">
+    <thead><tr><th>{% sort_th "title" "บทความ" %}</th><th>หมวด</th><th class="text-end">ยาว</th><th>เผยแพร่เมื่อ</th><th>สถานะ</th><th></th></tr></thead>
+    <tbody>
+    {% for a in ls.page.object_list %}
+      <tr>
+        <td data-label="บทความ" class="wrap"><span class="fw-medium">{{ a.title }}</span><div class="small text-secondary">/articles/{{ a.slug }}/</div></td>
+        <td data-label="หมวด"><span class="chip">{{ a.get_topic_display }}</span></td>
+        <td data-label="ยาว" class="text-end small">{{ a.reading_minutes }} นาที</td>
+        <td data-label="เผยแพร่เมื่อ" class="small">{% if a.published_at %}{{ a.published_at|date:"j M y" }}{% else %}<span class="text-secondary">—</span>{% endif %}</td>
+        <td data-label="สถานะ"><button class="chip {% if a.is_published %}is-green{% endif %} border-0" data-post-url="{% url 'dashboard:article_toggle' a.pk %}" title="กดเพื่อสลับ">{% if a.is_published %}{% icon "check-circle-fill" %} เผยแพร่แล้ว{% else %}{% icon "pencil-square" %} ฉบับร่าง{% endif %}</button></td>
+        <td class="row-actions-cell text-end"><span class="row-actions">
+          <a class="btn btn-sm btn-outline-secondary" href="{{ a.get_absolute_url }}" target="_blank" rel="noopener" aria-label="{% if a.is_published %}ดูหน้าเว็บ{% else %}ดูตัวอย่าง{% endif %}">{% icon "eye" %}</a>
+          <button class="btn btn-sm btn-outline-secondary" data-modal-url="{% url 'dashboard:article_edit' a.pk %}" aria-label="แก้ไข">{% icon "pencil-square" %}</button>
+          <button class="btn btn-sm btn-outline-danger" data-post-url="{% url 'dashboard:article_delete' a.pk %}" data-confirm="ย้ายบทความ “{{ a.title }}” ไปถังขยะ? (กู้คืนได้จากหน้าถังขยะ)" data-danger aria-label="ลบ">{% icon "trash3" %}</button>
+        </span></td>
+      </tr>
+    {% empty %}<tr><td colspan="6">{% include "dashboard/_empty.html" with text="ยังไม่มีบทความ" hint="กดเขียนบทความ" icon="journal-text" %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "partials/_pagination.html" with page=ls.page %}
+{% endblock %}

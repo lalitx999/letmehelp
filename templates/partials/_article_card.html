@@ -1,0 +1,10 @@
+{% load ui %}{# การ์ดบทความ — a = Article (ต้องมี a.icon) #}
+<a href="{{ a.get_absolute_url }}" class="article-card">
+  <span class="article-art">{% if a.cover %}<img src="{{ a.cover.url }}" alt="" loading="lazy">{% else %}<span class="big">{% icon a.icon "" %}</span>{% endif %}</span>
+  <span class="article-body-mini">
+    <span class="chip">{{ a.get_topic_display }}</span>
+    <b class="article-title">{{ a.title }}</b>
+    <span class="small text-secondary article-excerpt">{{ a.excerpt }}</span>
+    <span class="small text-secondary mt-auto">{% icon "clock" %} อ่าน {{ a.reading_minutes }} นาที{% if a.published_at %} · {{ a.published_at|date:"j M y" }}{% endif %}</span>
+  </span>
+</a>

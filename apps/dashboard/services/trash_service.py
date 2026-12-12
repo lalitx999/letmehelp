@@ -1,12 +1,13 @@
 """ถังขยะ: กู้คืน / ลบถาวร (บล็อกถ้ายังมีข้อมูลอื่นผูกอยู่)"""
 from django.db import transaction
 
+from apps.articles.models import Article
 from apps.core.exceptions import ActionError
 from apps.core.services import audit_service
 from apps.courses.models import Category, Course, Lesson, Product, Section
 
-KINDS = {"course": Course, "category": Category, "section": Section, "lesson": Lesson, "product": Product}
-LABELS = {"course": "คอร์ส", "category": "หมวด", "section": "บท", "lesson": "คลิป", "product": "สินค้า"}
+KINDS = {"course": Course, "category": Category, "section": Section, "lesson": Lesson, "product": Product, "article": Article}
+LABELS = {"course": "คอร์ส", "category": "หมวด", "section": "บท", "lesson": "คลิป", "product": "สินค้า", "article": "บทความ"}
 
 
 def _get(kind: str, pk: int):

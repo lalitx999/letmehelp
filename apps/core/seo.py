@@ -111,6 +111,30 @@ def breadcrumbs(items) -> dict:
     }
 
 
+def article(article, cover: str = "") -> dict:
+    """บทความความรู้ (schema.org Article) — ผู้เขียนเป็นองค์กรถ้าใช้ชื่อทีมเริ่มต้น ไม่งั้นเป็นบุคคล"""
+    from apps.articles.models import DEFAULT_AUTHOR
+
+    url = abs_url(article.get_absolute_url())
+    author = {"@id": abs_url("/#organization")} if article.author_name == DEFAULT_AUTHOR else {"@type": "Person", "name": article.author_name}
+    data = {
+        "@type": "Article",
+        "@id": url + "#article",
+        "headline": article.title,
+        "description": article.excerpt,
+        "url": url,
+        "mainEntityOfPage": url,
+        "inLanguage": "th-TH",
+        "datePublished": (article.published_at or article.created_at).isoformat(),
+        "dateModified": article.updated_at.isoformat(),
+        "author": author,
+        "publisher": {"@id": abs_url("/#organization")},
+    }
+    if cover:
+        data["image"] = [abs_url(cover) if cover.startswith("/") else cover]
+    return data
+
+
 def course(course, total_seconds: int = 0, cover: str = "") -> dict:
     """total_seconds = ความยาววิดีโอรวม → courseWorkload (เวลาเรียนทั้งหมดของคอร์สแบบเรียนเองตามสะดวก)"""
     url = abs_url(reverse("courses:detail", args=[course.slug]))

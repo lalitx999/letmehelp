@@ -5,6 +5,8 @@ from django.templatetags.static import static
 from django.urls import reverse
 from django.views.decorators.cache import cache_control
 
+from apps.articles.selectors import article_selector
+from apps.articles.views import TOPIC_ICONS
 from apps.core import seo
 from apps.courses.selectors.course_selector import free_preview_lessons, search_published_courses
 
@@ -39,7 +41,10 @@ def _course_posters():
 
 def home(request):
     schema = seo.graph(seo.organization(), seo.website(), seo.instructor(), seo.faq_page(FAQS, "/"))
-    return render(request, "core/home.html", {"posters": _course_posters(), "faqs": FAQS, "schema": schema})
+    articles = article_selector.latest_articles(3)
+    for a in articles:
+        a.icon = TOPIC_ICONS.get(a.topic, "journal-text")
+    return render(request, "core/home.html", {"posters": _course_posters(), "faqs": FAQS, "schema": schema, "articles": articles})
 
 
 def robots_txt(request):

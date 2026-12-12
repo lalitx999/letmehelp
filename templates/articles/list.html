@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block ads %}{% include "partials/_adsense.html" %}{% endblock %}
+{% load ui %}
+{% block title %}บทความ — เทคนิคเรียนอังกฤษ TGAT A-Level | Let Me Help{% endblock %}
+{% block meta_description %}บทความความรู้ฟรีจากทีม Let Me Help: เทคนิคทำข้อสอบภาษาอังกฤษ TGAT / A-Level แกรมมาร์ คำศัพท์ การอ่าน และวางแผนเตรียมสอบ{% endblock %}
+{% block extra_meta %}{% jsonld schema %}{% endblock %}
+{% block content %}
+<section class="page-hero is-center">
+  <div class="container">
+    <nav class="crumbs" aria-label="breadcrumb"><a href="{% url 'core:home' %}">หน้าแรก</a> {% icon "chevron-right" %} บทความ</nav>
+    <h1><span class="soft">บทความ</span> เรียนอังกฤษให้ได้คะแนน</h1>
+    <p class="lead-s">เทคนิคทำข้อสอบ แกรมมาร์ คำศัพท์ และแผนเตรียมสอบ TGAT / A-Level อ่านฟรี</p>
+    <nav class="seg seg-compact mt-4" aria-label="หมวดบทความ">
+      <a href="{% url 'articles:list' %}" class="{% if not active_topic %}on{% endif %}" {% if not active_topic %}aria-current="page"{% endif %}>{% icon "grid-1x2" %} ทั้งหมด</a>
+      {% for value, label, tab_icon in tabs %}
+      <a href="?topic={{ value }}" class="{% if active_topic == value %}on{% endif %}" {% if active_topic == value %}aria-current="page"{% endif %}>{% icon tab_icon "" %} {{ label }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+</section>
+<section class="section pt-3">
+  <div class="container">
+    {% if page.object_list %}
+    <div class="row g-3 g-md-4">
+      {% for a in page.object_list %}<div class="col-12 col-md-6 col-lg-4" data-reveal style="--i: {{ forloop.counter0 }}">{% include "partials/_article_card.html" %}</div>{% endfor %}
+    </div>
+    {% include "partials/_pagination.html" %}
+    {% else %}
+    <div class="surface p-5 text-center">
+      <span class="icon-chip lg is-ink mb-3">{% icon "journal-text" %}</span>
+      <h2 class="h5">กำลังทยอยเขียนบทความ{% if active_topic %}ในหมวดนี้{% endif %}</h2>
+      <p class="text-secondary mb-3">แวะกลับมาดูใหม่เร็วๆ นี้ หรือเริ่มเรียนกับพี่ใยไหมได้เลย</p>
+      <a href="{% url 'courses:list' %}" class="btn btn-primary">ดูคอร์สทั้งหมด</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

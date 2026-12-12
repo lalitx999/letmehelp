@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import catalog, money, people, system, tools
+from .views import articles, catalog, money, people, system, tools
 
 app_name = "dashboard"
 
@@ -32,6 +32,13 @@ urlpatterns = [
     path("bundles/<int:bundle_id>/edit/", catalog.bundle_form, name="bundle_edit"),
     path("bundles/<int:bundle_id>/toggle/", catalog.bundle_toggle, name="bundle_toggle"),
     path("bundles/<int:bundle_id>/delete/", catalog.bundle_delete, name="bundle_delete"),
+
+    # บทความ
+    path("articles/", articles.article_list, name="article_list"),
+    path("articles/new/", articles.article_form, name="article_add"),
+    path("articles/<int:article_id>/edit/", articles.article_form, name="article_edit"),
+    path("articles/<int:article_id>/toggle/", articles.article_toggle, name="article_toggle"),
+    path("articles/<int:article_id>/delete/", articles.article_delete, name="article_delete"),
 
     # สินค้า (ลิงก์ Shopee)
     path("products/", catalog.product_list, name="product_list"),

@@ -27,6 +27,7 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.accounts",
     "apps.courses",
+    "apps.articles",
     "apps.enrollments",
     "apps.payments",
     "apps.learning",

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block ads %}{% include "partials/_adsense.html" %}{% endblock %}
+{% load static ui %}
+{% block title %}{{ article.title }} — Let Me Help{% endblock %}
+{% block meta_description %}{{ article.excerpt }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_title %}{{ article.title }}{% endblock %}
+{% block og_description %}{{ article.excerpt }}{% endblock %}
+{% block og_image %}{% if cover_url %}{{ SITE_URL }}{{ cover_url }}{% else %}{{ SITE_URL }}{% static 'img/og-default.jpg' %}{% endif %}{% endblock %}
+{% block extra_meta %}{% if preview %}<meta name="robots" content="noindex,nofollow">{% else %}{% jsonld schema %}{% endif %}{% endblock %}
+{% block content %}
+{% if preview %}<div class="announce">ตัวอย่างฉบับร่าง — เห็นเฉพาะแอดมิน ยังไม่แสดงบนหน้าเว็บ</div>{% endif %}
+<article class="section pt-4">
+  <div class="container article-wrap">
+    <nav class="crumbs mb-3" aria-label="breadcrumb"><a href="{% url 'core:home' %}">หน้าแรก</a> {% icon "chevron-right" %} <a href="{% url 'articles:list' %}">บทความ</a> {% icon "chevron-right" %} <a href="{% url 'articles:list' %}?topic={{ article.topic }}">{{ article.get_topic_display }}</a></nav>
+    <header class="mb-4">
+      <span class="chip">{% icon article.icon "" %} {{ article.get_topic_display }}</span>
+      <h1 class="article-h1">{{ article.title }}</h1>
+      <p class="article-lead">{{ article.excerpt }}</p>
+      <p class="small text-secondary d-flex flex-wrap gap-x-3 gap-2 mb-0">
+        <span>{% icon "person" %} {{ article.author_name }}</span>
+        {% if article.published_at %}<span>{% icon "calendar-event" %} {{ article.published_at|date:"j F Y" }}</span>{% endif %}
+        <span>{% icon "clock" %} อ่าน {{ article.reading_minutes }} นาที</span>
+      </p>
+    </header>
+    {% if cover_url %}<img class="article-cover" src="{{ cover_url }}" alt="{{ article.title }}" width="1200" height="675">{% endif %}
+    {% if toc|length > 2 %}
+    <nav class="article-toc surface-soft" aria-label="สารบัญ">
+      <b class="d-block mb-2">ในบทความนี้</b>
+      <ul>{% for sid, text in toc %}<li><a href="#{{ sid }}">{{ text }}</a></li>{% endfor %}</ul>
+    </nav>
+    {% endif %}
+    <div class="article-body">{{ body_html }}</div>
+
+    <aside class="article-cta surface">
+      <div>
+        <b class="d-block fs-5">อยากเรียนแบบมีแผนและมีคนช่วยตรวจ?</b>
+        <span class="text-secondary">คอร์สอังกฤษ TGAT / A-Level จากพี่ใยไหม ดูคลิปซ้ำได้ตลอด 1 ปี ลองดูคลิปตัวอย่างฟรีก่อนได้</span>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-dark" href="{% url 'courses:list' %}">ดูคอร์สทั้งหมด</a>
+        <a class="btn btn-outline-dark" href="{% url 'core:free_trial' %}">ทดลองเรียนฟรี</a>
+      </div>
+    </aside>
+  </div>
+  {% if related %}
+  <div class="container mt-5">
+    <h2 class="h4 mb-3">บทความอื่นที่น่าอ่าน</h2>
+    <div class="row g-3 g-md-4">
+      {% for a in related %}<div class="col-12 col-md-6 col-lg-4">{% include "partials/_article_card.html" %}</div>{% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</article>
+{% endblock %}

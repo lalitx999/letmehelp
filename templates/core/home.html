@@ -132,6 +132,24 @@
   </div>
 </section>
 
+<!-- บทความล่าสุด -->
+{% if articles %}
+<section class="section pt-0" id="articles">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4" data-reveal>
+      <div>
+        <h2 class="display-6 mb-1">บทความน่าอ่าน</h2>
+        <p class="text-secondary mb-0">เทคนิคทำข้อสอบอังกฤษ TGAT / A-Level อ่านฟรี</p>
+      </div>
+      <a href="{% url 'articles:list' %}" class="link-dash">บทความทั้งหมด {% icon "arrow-right" %}</a>
+    </div>
+    <div class="row g-3 g-md-4">
+      {% for a in articles %}<div class="col-12 col-md-6 col-lg-4" data-reveal style="--i: {{ forloop.counter0 }}">{% include "partials/_article_card.html" %}</div>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
 <!-- FAQ -->
 <section class="section pt-0" id="faq">
   <div class="container">

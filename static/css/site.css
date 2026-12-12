@@ -1042,3 +1042,30 @@ a.product-card:hover { color: var(--ink); transform: translateY(-4px); box-shado
   .seg-compact a { padding: .4rem .65rem; font-size: .84rem; }
   .seg-compact .icon { display: none; }
 }
+
+/* บทความ */
+.article-card { display: flex; flex-direction: column; height: 100%; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-md); padding: .5rem; box-shadow: var(--shadow-sm); transition: transform .45s var(--ease), box-shadow .35s; }
+a.article-card:hover { color: var(--ink); transform: translateY(-4px); box-shadow: var(--shadow-md); }
+.article-art { display: grid; place-items: center; aspect-ratio: 16 / 9; overflow: hidden; border-radius: calc(var(--r-md) - .35rem); background: var(--panel); }
+.article-art img { width: 100%; height: 100%; object-fit: cover; }
+.article-art .big { font-size: 2.6rem; color: var(--lmh-blue); }
+.article-body-mini { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; flex: 1; padding: .75rem .4rem .35rem; }
+.article-title { line-height: 1.4; font-size: 1.05rem; }
+.article-excerpt { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.article-wrap { max-width: 760px; }
+.article-h1 { font-size: clamp(1.7rem, 4.2vw, 2.4rem); line-height: 1.3; margin: .8rem 0 .6rem; }
+.article-lead { font-size: 1.1rem; color: var(--ink-2); margin-bottom: .9rem; }
+.article-cover { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-md); margin-bottom: 1.5rem; }
+.article-toc { padding: 1rem 1.25rem; margin-bottom: 1.75rem; }
+.article-toc ul { margin: 0; padding-left: 1.2rem; }
+.article-toc li { margin: .2rem 0; }
+.article-body { font-size: 1.06rem; line-height: 1.95; color: var(--ink); }
+.article-body h2 { font-size: 1.5rem; margin: 2.4rem 0 .8rem; scroll-margin-top: 5.5rem; }
+.article-body h3 { font-size: 1.2rem; margin: 1.8rem 0 .6rem; }
+.article-body p { margin-bottom: 1.1rem; }
+.article-body ul, .article-body ol { margin: 0 0 1.2rem; padding-left: 1.4rem; }
+.article-body li { margin: .35rem 0; }
+.article-body a { color: var(--lmh-blue); text-decoration: underline; }
+.article-body blockquote { margin: 1.4rem 0; padding: .9rem 1.2rem; border-left: 4px solid var(--lmh-orange); background: var(--panel); border-radius: 0 var(--r-md) var(--r-md) 0; }
+.article-body blockquote p { margin: 0; }
+.article-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 1.5rem; padding: 1.25rem 1.5rem; margin-top: 2.5rem; }
