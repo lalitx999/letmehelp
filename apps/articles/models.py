@@ -8,13 +8,14 @@ DEFAULT_AUTHOR = "ทีม Let Me Help"
 
 
 class Article(SoftDeleteModel):
-    """บทความความรู้ฟรี (เทคนิคเรียน/แกรมมาร์/คำศัพท์/เตรียมสอบ) — เนื้อหาเขียนแบบ Markdown ย่อ ดู apps/articles/render.py"""
+    """บทความความรู้ฟรี (เทคนิคเรียน/แกรมมาร์/คำศัพท์/การอ่าน/การสนทนา/เตรียมสอบ) — เนื้อหาเขียนแบบ Markdown ย่อ ดู apps/articles/render.py"""
 
     class Topic(models.TextChoices):
         TIPS = "tips", "เทคนิคการเรียน"
         GRAMMAR = "grammar", "แกรมมาร์"
         VOCAB = "vocab", "คำศัพท์"
         READING = "reading", "การอ่าน"
+        CONVERSATION = "conversation", "การสนทนา"
         EXAM = "exam", "เตรียมสอบ"
 
     title = models.CharField("หัวข้อ", max_length=160)

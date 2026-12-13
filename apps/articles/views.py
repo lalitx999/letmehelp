@@ -7,7 +7,7 @@ from apps.articles.render import render_article
 from apps.articles.selectors import article_selector
 from apps.core import seo
 
-TOPIC_ICONS = {"tips": "star", "grammar": "spellcheck", "vocab": "book-half", "reading": "journal-text", "exam": "mortarboard"}
+TOPIC_ICONS = {"tips": "star", "grammar": "spellcheck", "vocab": "book-half", "reading": "journal-text", "conversation": "chat-dots", "exam": "mortarboard"}
 
 
 def _decorate(articles):

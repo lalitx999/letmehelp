@@ -44,6 +44,11 @@ class PublicPageTests(TestCase):
         self.addCleanup(cache.clear)
         Article.objects.all().delete()  # ล้างบทความตัวอย่างจาก migration ให้เทสต์คุมข้อมูลเอง
 
+    def test_topic_tabs_in_order_with_conversation_before_exam(self):
+        r = self.client.get(reverse("articles:list"), {"topic": "conversation"})
+        self.assertEqual([t[1] for t in r.context["tabs"]], ["เทคนิคการเรียน", "แกรมมาร์", "คำศัพท์", "การอ่าน", "การสนทนา", "เตรียมสอบ"])
+        self.assertEqual(r.context["active_topic"], "conversation")
+
     def test_only_published_shown_and_topic_filter(self):
         make("pub", title="เรื่องที่เผยแพร่", topic="vocab")
         make("other", title="เรื่องหมวดอื่น", topic="grammar")
