@@ -11,6 +11,7 @@ urlpatterns = [
     path("", views.home, name="home"),
     path("free-trial/", views.free_trial, name="free_trial"),
     path("guide/", views.guide, name="guide"),
+    path("salepage/", views.salepage, name="salepage"),
     path("products/", course_views.product_list, name="products"),
     path("about/", views.about, name="about"),
     path("llms.txt", views.llms_txt, name="llms"),

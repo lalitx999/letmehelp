@@ -3,13 +3,14 @@ from datetime import timedelta
 from decimal import Decimal
 from unittest import mock
 
+from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
 from apps.accounts.models import User
-from apps.courses.models import Category, Course, CoursePackage, Lesson, Section
+from apps.courses.models import Bundle, Category, Course, CoursePackage, Lesson, Section
 from apps.enrollments.models import Enrollment
 from apps.enrollments.services import enrollment_service
 from apps.learning.models import LessonNote, LessonProgress, StudyLog
@@ -458,3 +459,39 @@ class BundleTests(BaseCase):
         self.course2.save()
         self.assertEqual(self.client.get(reverse("courses:bundle", args=["pack"])).status_code, 404)
         self.assertNotContains(self.client.get(reverse("courses:list")), "ซื้อคู่ถูกกว่า")
+
+
+class SalepageTests(TestCase):
+    """หน้าขาย /salepage/ — ดึงคอร์ส ราคา แพ็กคู่ และคลิปดูฟรีจากฐานข้อมูล"""
+
+    def setUp(self):
+        cache.clear()
+        cat = Category.objects.create(name="TGAT", slug="tgat")
+        self.a = Course.objects.create(category=cat, title="คอร์ส A", price=1290, is_published=True, promo_price=990, promo_ends_on=timezone.localdate())
+        self.b = Course.objects.create(category=cat, title="คอร์ส B", price=1790, is_published=True)
+        Course.objects.create(category=cat, title="คอร์สฉบับร่าง", price=500)
+        sec = Section.objects.create(course=self.a, title="S")
+        self.free = Lesson.objects.create(section=sec, title="ฟรี", youtube_video_id="FREEvid0001", is_free_preview=True)
+        Lesson.objects.create(section=sec, title="เสียเงิน", youtube_video_id="PAIDvid0001")
+        bundle = Bundle.objects.create(title="แพ็กคู่ A+B", price=2500, is_published=True)
+        bundle.courses.set([self.a, self.b])
+
+    def test_shows_published_courses_prices_bundle_and_free_preview(self):
+        r = self.client.get(reverse("core:salepage"))
+        self.assertEqual(r.status_code, 200)
+        for text in ["คอร์ส A", "คอร์ส B", "&#3647;990", "&#3647;1,290", "&#3647;1,790", "โปรโมชันพิเศษ",
+                     "แพ็กคู่ A+B", "&#3647;2,500", "ประหยัด &#3647;280",
+                     reverse("learning:player_lesson", args=[self.a.slug, self.free.pk]), reverse("accounts:register")]:
+            self.assertContains(r, text)
+        self.assertNotContains(r, "คอร์สฉบับร่าง")
+        self.assertNotContains(r, "PAIDvid0001")  # ลิงก์คลิปที่ต้องซื้อต้องไม่หลุด
+
+    def test_standalone_page_without_ads_or_site_nav(self):
+        r = self.client.get(reverse("core:salepage") + "?source=chat")
+        self.assertNotContains(r, "adsense")
+        self.assertNotContains(r, 'id="siteNav"')
+        self.assertContains(r, 'id="cookieBanner"')
+        self.assertContains(r, 'id="chat"')
+
+    def test_listed_in_sitemap(self):
+        self.assertContains(self.client.get("/sitemap.xml"), "/salepage/")

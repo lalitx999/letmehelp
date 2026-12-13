@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% load static ui %}
+{% comment %}
+หน้าขาย (salepage) สำหรับส่งลิงก์ให้คนสนใจ: หน้าเดียวจบ ไม่มีเมนูหลักและไม่มีโฆษณา
+คอร์ส แพ็กคู่ ราคา โปรโมชัน และคลิปดูฟรี ดึงจากฐานข้อมูลทั้งหมด แก้ในหลังบ้านแล้วหน้านี้เปลี่ยนตาม
+{% endcomment %}
+{% block title %}ติวอังกฤษ TGAT / A-Level กับพี่ใยไหม — Let Me Help{% endblock %}
+{% block meta_description %}ตะลุยโจทย์ภาษาอังกฤษ TGAT และ A-Level กับพี่ใยไหม อักษร จุฬาฯ เกียรตินิยมอันดับหนึ่ง ดูซ้ำได้ตลอด 1 ปี มีทั้งไฟล์ PDF และหนังสือเล่ม ดูคลิปตัวอย่างฟรีก่อนตัดสินใจ{% endblock %}
+{% block og_title %}ติวอังกฤษ TGAT / A-Level กับพี่ใยไหม{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/sale.css' %}">{% endblock %}
+{% block body_class %}sale-page{% endblock %}
+
+{% block body %}
+{% if ANNOUNCEMENT %}<div class="announce">{{ ANNOUNCEMENT }}</div>{% endif %}
+<main class="sale-main">
+
+  <div class="sale-cover">
+    <span class="glow blue" aria-hidden="true"></span>
+    <span class="glow red" aria-hidden="true"></span>
+    <span class="glow orange" aria-hidden="true"></span>
+    <img class="sale-cover-art is-left" src="{% static 'img/home/hero-friends.jpg' %}" alt="" width="720" height="1018">
+    <div class="sale-cover-text">
+      <img src="{% static 'img/logo.png' %}" alt="Let Me Help มานี่เดี๋ยวพี่สอน" width="727" height="316" class="sale-logo" fetchpriority="high">
+      <p class="sale-cover-kicker">ตะลุยโจทย์ภาษาอังกฤษ</p>
+      <p class="sale-cover-big"><span>TGAT</span> <span>A-Level</span></p>
+    </div>
+    <img class="sale-cover-art is-right" src="{% static 'img/home/hero-online.jpg' %}" alt="" width="720" height="1018">
+  </div>
+
+  <section class="sale-sec text-center">
+    <h1 class="sale-h1">เรียนภาษาอังกฤษกับพี่ใยไหม</h1>
+    <p class="sale-lead">อังกฤษสนุก เข้าใจง่าย ประหยัดเวลา คุ้มราคา</p>
+    <ul class="sale-creds" aria-label="ประวัติผู้สอน">
+      <li>{% icon "mortarboard" %} อักษร จุฬาฯ 82</li>
+      <li>{% icon "trophy" %} เกียรตินิยมอันดับหนึ่ง เหรียญทอง</li>
+      <li>{% icon "star" %} ประสบการณ์ 10 ปี</li>
+    </ul>
+    <div class="sale-rule"></div>
+  </section>
+
+  {% if courses %}
+  <section class="sale-sec pt-0" id="courses">
+    <h2 class="visually-hidden">คอร์สเรียน</h2>
+    <div class="sale-courses">
+      <div class="row g-3 g-md-4 justify-content-center">
+        {% for c in courses %}{% course_cover c as cover %}{% cat_style c.category.slug as st %}
+        <div class="col-6">
+          <a class="sale-tile" href="{{ c.get_absolute_url }}">
+            {% if cover %}<img class="sale-img is-poster" src="{{ cover }}" alt="{{ c.title }}" loading="lazy" referrerpolicy="no-referrer">{% else %}<span class="sale-noimg">{% icon st.1 "" %}<b>{{ c.title }}</b></span>{% endif %}
+          </a>
+        </div>
+        {% endfor %}
+      </div>
+      {% for b in bundles %}
+      <a class="sale-tile sale-bundle mt-3 mt-md-4" href="{{ b.get_absolute_url }}">
+        {% if b.thumbnail %}
+          <img class="sale-img" src="{{ b.thumbnail.url }}" alt="{{ b.title }}" loading="lazy">
+        {% else %}
+          <span class="sale-bundle-art" aria-hidden="true">{% for c in b.course_list %}{% course_cover c as cover %}{% if cover %}<img src="{{ cover }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}{% endfor %}</span>
+          <span class="sale-bundle-text">
+            <span class="sale-bundle-name">{{ b.title }}</span>
+            {% if b.subtitle %}<span class="sale-bundle-sub">{{ b.subtitle }}</span>{% endif %}
+            <span class="sale-bundle-price">&#3647;{{ b.price|floatformat:"-2g" }}</span>
+            {% if b.savings %}<span class="chip is-green">ประหยัด &#3647;{{ b.savings|floatformat:"-2g" }}</span>{% endif %}
+          </span>
+        {% endif %}
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="sale-sec" id="pricing">
+    <div class="sale-divider"></div>
+    <div class="text-center mb-4" data-reveal>
+      <div class="sale-chip mb-3">{% icon "tags" %}<span>{% if has_promo %}โปรโมชันพิเศษ{% else %}ค่าคอร์ส{% endif %}</span></div>
+      <h2 class="sale-h2">ราคาคอร์สเรียน</h2>
+      <p class="text-secondary mb-0">จ่ายครั้งเดียว ดูซ้ำได้ไม่จำกัดตลอดอายุคอร์ส</p>
+    </div>
+    <div class="sale-plan" data-reveal>
+      <div class="row g-3 justify-content-center">
+        {% for c in courses %}
+        <div class="col-12 col-md">
+          <a class="sale-plan-opt" href="{{ c.get_absolute_url }}">
+            <span class="name">{{ c.title }}</span>
+            <b>&#3647;{{ c.current_price|floatformat:"-2g" }}</b>
+            {% if c.promo_active %}<span class="was">ปกติ <s>&#3647;{{ c.price|floatformat:"-2g" }}</s></span><small>โปรถึง {{ c.promo_ends_on|thai_date }}</small>{% endif %}
+            <span class="term">เรียนได้ {{ c.access_days|package_days }}</span>
+          </a>
+        </div>
+        {% endfor %}
+        {% for b in bundles %}
+        <div class="col-12 col-md">
+          <a class="sale-plan-opt is-best" href="{{ b.get_absolute_url }}">
+            <span class="name">{{ b.title }}</span>
+            <b>&#3647;{{ b.price|floatformat:"-2g" }}</b>
+            {% if b.savings %}<span class="was">ซื้อแยก <s>&#3647;{{ b.separate_total|floatformat:"-2g" }}</s></span><small>ประหยัด &#3647;{{ b.savings|floatformat:"-2g" }}</small>{% endif %}
+            <span class="term">เรียนได้ {{ b.access_days|package_days }}</span>
+          </a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <p class="sale-note">{% icon "qr-code" %} ชำระผ่าน PromptPay ตรวจสลิปอัตโนมัติ เรียนได้ทันที · ราคาอาจเปลี่ยนแปลงตามโปรโมชัน</p>
+  </section>
+  {% endif %}
+
+  <section class="sale-sec" id="features">
+    <div class="text-center mb-5" data-reveal>
+      <h2 class="sale-h2">จุดเด่นของคอร์สเรียน</h2>
+      <p class="text-secondary mb-0">เรียนที่ไหนก็ได้ สะดวกทุกที่</p>
+    </div>
+    <div class="row g-3 g-md-4">
+      {% for image, ic, caption in features %}
+      <div class="col-6 col-md-3" data-reveal style="--i: {{ forloop.counter0 }}">
+        <div class="sale-tile"><img class="sale-img is-square" src="{% static image %}" alt="" width="400" height="566" loading="lazy"></div>
+        <p class="sale-cap">{% icon ic %} {{ caption }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if previews %}
+  <section class="sale-sec" id="preview">
+    <div class="text-center mb-4" data-reveal>
+      <h2 class="sale-h2">ดูตัวอย่างบทเรียนก่อนตัดสินใจ</h2>
+      <p class="text-secondary mb-0">ดูฟรี ไม่ต้องสมัครสมาชิก</p>
+      <div class="sale-rule is-thin"></div>
+    </div>
+    <div class="row g-3 g-md-4 justify-content-center">
+      {% for g in previews %}{% with lesson=g.lessons.0 %}
+      <div class="col-12 col-md-6">
+        {# กดแล้วไปเล่นในเครื่องเล่นของเว็บ (ซ่อนลิงก์ YouTube) ไม่ฝัง iframe ตรงๆ #}
+        <a class="sale-video" href="{% url 'learning:player_lesson' g.course.slug lesson.pk %}">
+          <img src="https://i.ytimg.com/vi/{{ lesson.youtube_video_id }}/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">
+          <span class="play" aria-hidden="true">{% icon "play-fill" "" %}</span>
+          <span class="label">{{ g.course.title }}</span>
+        </a>
+      </div>
+      {% endwith %}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="sale-sec py-4">
+    <div class="sale-cta" data-reveal>
+      <h2 class="sale-h3">พร้อมเริ่มติวแล้วหรือยัง?</h2>
+      <p class="text-secondary mb-4">สมัครวันนี้ ชำระเงินแล้วเริ่มเรียนได้ทันที</p>
+      {% if user.is_authenticated %}
+        <a href="{% url 'courses:list' %}" class="btn btn-primary btn-lg">เลือกคอร์สเรียน {% icon "arrow-right" "icon-arrow" %}</a>
+      {% else %}
+        <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg">สมัครเรียนเลย {% icon "arrow-right" "icon-arrow" %}</a>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="sale-contact" id="contact">
+    <div class="sale-card" data-reveal>
+      <img class="sale-avatar" src="{% static 'img/icon-512.png' %}" alt="พี่ใยไหม" width="512" height="512" loading="lazy">
+      <p class="text-secondary text-center mb-4">ติดตามเทคนิคภาษาอังกฤษฟรีจากพี่ใยไหม</p>
+      {% if SOCIAL_LINKS %}
+      <ul class="sale-socials" aria-label="ช่องทางติดตาม">
+        {% for s in SOCIAL_LINKS %}<li><a class="sale-social is-{{ s.icon }}" href="{{ s.url }}" target="_blank" rel="noopener noreferrer me" aria-label="{{ s.label }}" title="{{ s.label }}">{% icon s.icon "" %}</a></li>{% endfor %}
+      </ul>
+      {% endif %}
+      {% if LINE_CONTACT_URL %}
+      <a class="sale-line" href="{{ LINE_CONTACT_URL }}" target="_blank" rel="noopener noreferrer">
+        <b>{% icon "line" %} ทักแอดมินทาง LINE</b>
+        <span>สอบถามรายละเอียดคอร์สก่อนสมัครได้เลย</span>
+      </a>
+      {% endif %}
+      {% if SHOPEE_URL %}
+      <a class="btn btn-outline-dark mt-3" href="{{ SHOPEE_URL }}" target="_blank" rel="noopener noreferrer">{% icon "bag" %} หนังสือและสินค้าใน Shopee</a>
+      {% endif %}
+    </div>
+  </section>
+
+  <footer class="sale-foot">
+    <img src="{% static 'img/logo.png' %}" alt="{{ SITE_NAME }}" width="92" height="40" loading="lazy">
+    <ul>
+      <li><a href="{% url 'core:home' %}">หน้าแรก</a></li>
+      <li><a href="{% url 'courses:list' %}">คอร์สทั้งหมด</a></li>
+      <li><a href="{% url 'core:privacy' %}">นโยบายความเป็นส่วนตัว</a></li>
+      <li><a href="{% url 'core:terms' %}">ข้อกำหนดการใช้งาน</a></li>
+      <li><a href="#" data-cookie-settings>ตั้งค่าคุกกี้</a></li>
+    </ul>
+    <p>&copy; {% now "Y" %} {{ SITE_NAME }}&reg; สงวนลิขสิทธิ์</p>
+  </footer>
+</main>
+
+{% include "partials/_chat_widget.html" %}
+{% include "partials/_cookie_banner.html" %}
+{% endblock %}

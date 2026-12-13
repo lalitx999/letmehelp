@@ -8,7 +8,7 @@ from django.views.decorators.cache import cache_control
 from apps.articles.selectors import article_selector
 from apps.articles.views import TOPIC_ICONS
 from apps.core import seo
-from apps.courses.selectors.course_selector import free_preview_lessons, search_published_courses
+from apps.courses.selectors.course_selector import free_preview_lessons, published_bundles, search_published_courses
 
 
 FAQS = [
@@ -45,6 +45,27 @@ def home(request):
     for a in articles:
         a.icon = TOPIC_ICONS.get(a.topic, "journal-text")
     return render(request, "core/home.html", {"posters": _course_posters(), "faqs": FAQS, "schema": schema, "articles": articles})
+
+
+# จุดเด่นบนหน้าขาย: (ภาพประกอบ, ไอคอน, คำบรรยาย)
+SALE_FEATURES = [
+    ("img/home/hero-online.jpg", "arrow-repeat", "ดูซ้ำได้ตลอดอายุคอร์ส"),
+    ("img/home/hero-desk.jpg", "book", "มีทั้งไฟล์ PDF และรูปเล่ม"),
+    ("img/home/hero-friends.jpg", "lightbulb", "สอนละเอียด พร้อมเทคนิค"),
+    ("img/home/hero-student.jpg", "phone", "เรียนได้ทุกอุปกรณ์"),
+]
+
+
+def salepage(request):
+    """หน้าขายแบบหน้าเดียว สำหรับส่งลิงก์ให้คนสนใจ (แชท/โซเชียล) — ราคาและคอร์สดึงจากฐานข้อมูล"""
+    courses = list(search_published_courses())
+    return render(request, "core/salepage.html", {
+        "courses": courses,
+        "bundles": published_bundles(),
+        "has_promo": any(c.promo_active for c in courses),
+        "previews": free_preview_lessons(),
+        "features": SALE_FEATURES,
+    })
 
 
 def robots_txt(request):
