@@ -6,6 +6,7 @@ from .services.youtube import extract_youtube_id
 
 
 SAMPLE_MAX_MB = 15
+FILE_MAX_MB = 18  # nginx รับคำขอได้ 20 MB (deploy/nginx.conf) — จะเพิ่มต้องแก้ที่นั่นด้วย
 
 
 class _Bootstrap:
@@ -253,26 +254,44 @@ class BundleForm(_Bootstrap, forms.ModelForm):
 class ProductForm(_Bootstrap, forms.ModelForm):
     class Meta:
         model = Product
-        fields = ["title", "subtitle", "kind", "price", "url", "image", "sample_file", "is_published"]
+        fields = ["title", "subtitle", "kind", "price", "file", "url", "image", "sample_file", "is_published"]
+        widgets = {"file": forms.FileInput(attrs={"accept": "application/pdf"})}  # private storage ไม่มี URL ให้ลิงก์ไฟล์เดิม
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["price"].help_text = "เว้นว่างได้ ถ้าไม่ต้องการแสดงราคาบนเว็บ"
-        self.fields["url"].help_text = "คัดลอกลิงก์จากหน้าสินค้าใน Shopee · เว้นว่าง = ปุ่มพาไปหน้าร้าน Shopee แทน"
+        self.fields["price"].help_text = "ไฟล์ PDF ที่ขายบนเว็บต้องใส่ราคา · อย่างอื่นเว้นว่างได้"
+        current = f"มีไฟล์อยู่แล้ว ({self.instance.file.name.rsplit('/', 1)[-1]}) เลือกใหม่เพื่อเปลี่ยน · " if self.instance.pk and self.instance.file else ""
+        self.fields["file"].help_text = f"{current}เฉพาะหมวดไฟล์ PDF: อัปโหลดแล้วลูกค้าจ่ายเงินบนเว็บและดาวน์โหลดได้ (ไม่เกิน {FILE_MAX_MB} MB) · ไม่เปิดเป็นสาธารณะ"
+        self.fields["url"].help_text = "สำหรับหนังสือ/Flashcard ที่จัดส่ง: คัดลอกลิงก์สินค้าใน Shopee · เว้นว่าง = ปุ่มพาไปหน้าร้าน Shopee แทน"
         self.fields["image"].help_text = "แนะนำรูปสี่เหลี่ยมจัตุรัส"
         self.fields["sample_file"].help_text = f"ไฟล์ PDF ตัวอย่างให้ลูกค้าดูก่อนซื้อ (ไม่เกิน {SAMPLE_MAX_MB} MB) — แสดงปุ่ม 'ดูไฟล์ตัวอย่าง' บนการ์ดสินค้า · เว้นว่าง = ไม่แสดงปุ่ม · ควรเป็นแค่บางหน้า ไม่ใช่ไฟล์เต็ม"
         self._style()
 
-    def clean_sample_file(self):
-        f = self.cleaned_data.get("sample_file")
+    def _clean_pdf(self, name, max_mb):
+        f = self.cleaned_data.get(name)
         if f and hasattr(f, "content_type"):  # ไฟล์ที่เพิ่งอัปโหลด (ไฟล์เดิมที่เก็บไว้แล้วไม่ต้องตรวจซ้ำ)
-            if f.size > SAMPLE_MAX_MB * 1024 * 1024:
-                raise forms.ValidationError(f"ไฟล์ใหญ่เกิน {SAMPLE_MAX_MB} MB")
+            if f.size > max_mb * 1024 * 1024:
+                raise forms.ValidationError(f"ไฟล์ใหญ่เกิน {max_mb} MB")
             head = f.read(5)
             f.seek(0)
             if head != b"%PDF-":
                 raise forms.ValidationError("ไม่ใช่ไฟล์ PDF ที่ถูกต้อง")
         return f
+
+    def clean_sample_file(self):
+        return self._clean_pdf("sample_file", SAMPLE_MAX_MB)
+
+    def clean_file(self):
+        return self._clean_pdf("file", FILE_MAX_MB)
+
+    def clean(self):
+        data = super().clean()
+        new_file = hasattr(data.get("file"), "content_type")
+        if new_file and data.get("kind") != Product.Kind.PDF:
+            self.add_error("file", "ไฟล์ฉบับเต็มใช้ได้เฉพาะหมวด “ไฟล์ PDF”")
+        if data.get("kind") == Product.Kind.PDF and data.get("file") and data.get("price") is None and "price" not in self.errors:
+            self.add_error("price", "ใส่ราคาเพื่อขายไฟล์บนเว็บ")
+        return data
 
     def clean_price(self):
         price = self.cleaned_data.get("price")

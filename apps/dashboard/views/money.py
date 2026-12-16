@@ -34,7 +34,7 @@ def order_list(request):
     if tab not in counts:
         tab = "all"
     ls = paginate(
-        request, sel.payments_qs(tab), search=("user__full_name", "user__email", "user__phone", "course__title", "bundle__title"),
+        request, sel.payments_qs(tab), search=("user__full_name", "user__email", "user__phone", "course__title", "bundle__title", "product__title"),
         filters={"source": "source", "from": _date_from, "to": _date_to},
         sorts={"created": ("created_at",), "amount": ("amount",), "student": ("user__full_name",)},
         default_sort="-created", per_page=25,
@@ -87,9 +87,9 @@ def order_resend(request, order_id):
 
 @staff_required
 def order_refund(request, order_id):
-    order = get_object_or_404(Order.objects.select_related("user", "course"), pk=order_id)
-    form = RefundForm(request.POST or None)
-    return modal_form(request, form, save=lambda f: order_service.refund_order(order, request, revoke_access=f.cleaned_data["revoke_access"], note=f.cleaned_data["note"]),
+    order = get_object_or_404(Order.objects.select_related("user"), pk=order_id)
+    form = RefundForm(request.POST or None, order=order)
+    return modal_form(request, form, save=lambda f: order_service.refund_order(order, request, revoke_access=f.cleaned_data.get("revoke_access", True), note=f.cleaned_data["note"]),
                       title="คืนเงินออเดอร์", submit="บันทึกการคืนเงิน", submit_class="btn-outline-danger", ok_message="บันทึกการคืนเงินแล้ว",
                       intro=f"ออเดอร์ #{order.pk} · {order.user.full_name} · ฿{order.amount:,.0f} — ระบบแค่บันทึกสถานะ การโอนเงินคืนต้องทำนอกระบบ",
                       back=reverse("dashboard:order_detail", args=[order.pk]))
@@ -105,7 +105,7 @@ def slip_list(request):
 @staff_required
 def slip_view(request, slip_id):
     """ตัวดูสลิปใน modal: รูป + ข้อมูลที่ระบบอ่านได้"""
-    slip = get_object_or_404(PaymentSlip.objects.select_related("order__user", "order__course", "order__bundle"), pk=slip_id)
+    slip = get_object_or_404(PaymentSlip.objects.select_related("order__user", "order__course", "order__bundle", "order__product"), pk=slip_id)
     return render(request, "dashboard/_slip_view.html", {"slip": slip})
 
 
@@ -114,8 +114,8 @@ def slip_decide(request, slip_id):
     """แอดมินอนุมัติ/ปฏิเสธสลิปที่ระบบตรวจไม่ได้"""
     body = json.loads(request.body or "{}")
     if body.get("action") == "approve":
-        order_service.approve_slip_manually(slip_id=slip_id, admin=request.user, request=request)
-        return "อนุมัติแล้ว เปิดสิทธิ์เรียนให้นักเรียนแล้ว"
+        slip = order_service.approve_slip_manually(slip_id=slip_id, admin=request.user, request=request)
+        return "อนุมัติแล้ว เปิดให้ดาวน์โหลดแล้ว" if slip.order.product_id else "อนุมัติแล้ว เปิดสิทธิ์เรียนให้นักเรียนแล้ว"
     if body.get("action") == "reject":
         order_service.reject_slip_manually(slip_id=slip_id, admin=request.user, reason=str(body.get("reason", ""))[:200], request=request)
         return "ปฏิเสธสลิปแล้ว"

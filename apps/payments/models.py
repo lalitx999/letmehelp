@@ -20,7 +20,9 @@ class Order(models.Model):
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="orders")
     # ออเดอร์แพ็กคู่: course = คอร์สแรกในแพ็ก (ไว้อ้างอิง) และ bundle = แพ็กที่ซื้อ — สลิปผ่านแล้วเปิดสิทธิ์ทุกคอร์สในแพ็ก
-    course = models.ForeignKey("courses.Course", on_delete=models.PROTECT, related_name="orders")
+    # ออเดอร์ไฟล์ PDF: product = ไฟล์ที่ซื้อ และ course ว่าง (ออเดอร์หนึ่งมี course หรือ product อย่างใดอย่างหนึ่ง)
+    course = models.ForeignKey("courses.Course", null=True, blank=True, on_delete=models.PROTECT, related_name="orders")
+    product = models.ForeignKey("courses.Product", null=True, blank=True, on_delete=models.PROTECT, related_name="orders")
     bundle = models.ForeignKey("courses.Bundle", null=True, blank=True, on_delete=models.PROTECT, related_name="orders")
     amount = models.DecimalField(max_digits=9, decimal_places=2)  # snapshot ราคา ณ ตอนสั่งซื้อ
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
@@ -39,23 +41,35 @@ class Order(models.Model):
             models.Index(fields=["status", "-created_at"]),
             models.Index(fields=["paid_at"]),
         ]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(course__isnull=False, product__isnull=True) | Q(course__isnull=True, product__isnull=False),
+                name="order_course_xor_product",
+            )
+        ]
 
     def __str__(self):
         return f"Order#{self.pk}"
 
     @property
     def title(self) -> str:
-        """ชื่อสิ่งที่ซื้อ: ชื่อแพ็ก หรือชื่อคอร์ส"""
+        """ชื่อสิ่งที่ซื้อ: ชื่อไฟล์ ชื่อแพ็ก หรือชื่อคอร์ส"""
+        if self.product_id:
+            return self.product.title
         return self.bundle.title if self.bundle_id else self.course.title
 
     def courses(self) -> list:
-        """คอร์สที่ออเดอร์นี้เปิดสิทธิ์ให้"""
+        """คอร์สที่ออเดอร์นี้เปิดสิทธิ์ให้ (ออเดอร์ไฟล์ PDF ไม่มี)"""
+        if self.product_id:
+            return []
         return self.bundle.course_list() if self.bundle_id else [self.course]
 
     @property
     def checkout_url(self) -> str:
         from django.urls import reverse
 
+        if self.product_id:
+            return reverse("payments:checkout_product", args=[self.product_id])
         if self.bundle_id:
             return reverse("payments:checkout_bundle", args=[self.bundle.slug])
         return reverse("payments:checkout", args=[self.course.slug])

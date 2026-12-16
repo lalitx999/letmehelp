@@ -1,13 +1,13 @@
 from django.contrib.auth.decorators import login_required
 from django.http import FileResponse, Http404, JsonResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.core.decorators import staff_required
 from apps.core.services import settings_service
-from apps.courses.models import Bundle, Course
+from apps.courses.models import Bundle, Course, Product
 from apps.courses.services.pricing_service import packages_for, pick_package
 from apps.enrollments.models import Enrollment
 from apps.enrollments.selectors.enrollment_selector import get_active_enrollment
@@ -59,6 +59,45 @@ def checkout_bundle(request, slug):
     })
 
 
+@login_required
+def checkout_product(request, product_id):
+    """ซื้อไฟล์ PDF — ซื้อแล้วพาไปหน้าไฟล์ของฉัน (ไม่ให้จ่ายซ้ำ)"""
+    product = get_object_or_404(Product, pk=product_id, is_published=True)
+    if payment_selector.has_bought_product(request.user, product.pk):
+        return redirect("payments:my_files")
+    if not product.sells_on_site:
+        raise Http404
+    order = order_service.get_or_create_product_order(user=request.user, product=product)
+    return _render_checkout(request, order, {
+        "item_title": product.title,
+        "back_url": reverse("core:products"),
+        "back_label": "กลับไปหน้าสินค้า",
+        "product": product,
+    })
+
+
+@login_required
+def my_files(request):
+    return render(request, "payments/my_files.html", {
+        "file_orders": payment_selector.paid_file_orders(request.user),
+        "waiting_orders": payment_selector.waiting_file_orders(request.user),
+    })
+
+
+@login_required
+@require_GET
+def download_file(request, order_id):
+    """ดาวน์โหลดได้เฉพาะเจ้าของออเดอร์ที่ชำระแล้ว"""
+    order = payment_selector.get_download_order(request.user, order_id)
+    if order is None or not order.product.file:
+        raise Http404
+    try:
+        fh = order.product.file.open("rb")
+    except FileNotFoundError:
+        raise Http404
+    return FileResponse(fh, as_attachment=True, filename=f"{order.product.title}.pdf")
+
+
 def _render_checkout(request, order, ctx):
     pp_id = settings_service.get("PROMPTPAY_ID")
     try:
@@ -102,7 +141,7 @@ def order_status(request, order_id):
             "order_status": order.status,
             "slip_status": slip.get("status", ""),
             "reason": slip.get("reason", ""),
-            "learn_url": reverse("learning:my_courses") if order.status == Order.Status.PAID else "",
+            "learn_url": reverse("payments:my_files" if order.product_id else "learning:my_courses") if order.status == Order.Status.PAID else "",
         }
     )
 

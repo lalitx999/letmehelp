@@ -42,7 +42,7 @@
       if (s.order_status === "paid") {
         clearInterval(timer);
         setStep(3, true);
-        state("ok", "check-circle-fill", "<b>ชำระเงินสำเร็จ</b> กำลังพาไปหน้า Dashboard");
+        state("ok", "check-circle-fill", "<b>ชำระเงินสำเร็จ</b> " + box.dataset.paidText);
         btn.innerHTML = btnHtml;
         setTimeout(() => (location.href = s.learn_url), 1400);
       } else if (s.order_status === "rejected") {
@@ -55,7 +55,7 @@
         clearInterval(timer);
         setStep(3);
         btn.innerHTML = btnHtml;
-        state("info", "hourglass-split", "<b>ได้รับสลิปแล้ว</b> ผู้ดูแลกำลังตรวจสอบ เมื่ออนุมัติจะเปิดสิทธิ์เรียนให้และแจ้งทางอีเมล");
+        state("info", "hourglass-split", "<b>ได้รับสลิปแล้ว</b> ผู้ดูแลกำลังตรวจสอบ " + box.dataset.reviewText);
       } else {
         setStep(3);
         state("info", "hourglass-split", "กำลังตรวจสอบสลิป ใช้เวลาไม่นาน");

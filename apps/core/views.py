@@ -137,7 +137,7 @@ def offline(request):
     return render(request, "core/offline.html")
 
 
-POLICY_UPDATED = "12 ธันวาคม 2569"  # แก้วันที่ทุกครั้งที่ปรับเนื้อหานโยบาย/ข้อกำหนด
+POLICY_UPDATED = "16 ธันวาคม 2569"  # แก้วันที่ทุกครั้งที่ปรับเนื้อหานโยบาย/ข้อกำหนด
 
 
 def privacy(request):

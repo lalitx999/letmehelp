@@ -5,7 +5,7 @@
   <div class="adm-group">การสอน</div>
   <a class="adm-link {% if 'course' in name or 'lesson' in name or 'section' in name or 'attachment' in name or 'package' in name %}active{% endif %}" href="{% url 'dashboard:course_list' %}">{% icon "collection-play" %}<span>คอร์ส</span></a>
   <a class="adm-link {% if 'bundle' in name %}active{% endif %}" href="{% url 'dashboard:bundle_list' %}">{% icon "box-seam" %}<span>แพ็กคู่</span></a>
-  <a class="adm-link {% if 'product' in name %}active{% endif %}" href="{% url 'dashboard:product_list' %}">{% icon "bag" %}<span>สินค้า (Shopee)</span></a>
+  <a class="adm-link {% if 'product' in name %}active{% endif %}" href="{% url 'dashboard:product_list' %}">{% icon "bag" %}<span>สินค้า</span></a>
   <a class="adm-link {% if 'category' in name %}active{% endif %}" href="{% url 'dashboard:category_list' %}">{% icon "tags" %}<span>หมวดคอร์ส</span></a>
 
   <a class="adm-link {% if 'article' in name %}active{% endif %}" href="{% url 'dashboard:article_list' %}">{% icon "journal-text" %}<span>บทความ</span></a>

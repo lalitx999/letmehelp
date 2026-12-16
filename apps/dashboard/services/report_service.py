@@ -28,7 +28,7 @@ def _fmt(v):
 
 def _dataset(export: ReportExport):
     if export.kind == ReportExport.Kind.SALES:
-        headers = ["เลขออเดอร์", "วันที่ชำระ", "ชื่อ", "อีเมล", "เบอร์โทร", "คอร์ส", "ยอด (บาท)", "ต่ออายุ"]
+        headers = ["เลขออเดอร์", "วันที่ชำระ", "ชื่อ", "อีเมล", "เบอร์โทร", "คอร์ส / ไฟล์", "ยอด (บาท)", "ต่ออายุ"]
         rows = [
             [r[0], _fmt(r[1]), r[2], r[3], r[4], r[5], float(r[6]), "ใช่" if r[7] else ""]
             for r in payment_selector.paid_orders_for_export(export.date_from, export.date_to)
@@ -37,12 +37,12 @@ def _dataset(export: ReportExport):
     if export.kind == ReportExport.Kind.ORDERS:
         from apps.payments.models import Order
 
-        qs = Order.objects.select_related("user", "course", "bundle").order_by("-created_at")
+        qs = Order.objects.select_related("user", "course", "bundle", "product").order_by("-created_at")
         if export.date_from:
             qs = qs.filter(created_at__date__gte=export.date_from)
         if export.date_to:
             qs = qs.filter(created_at__date__lte=export.date_to)
-        headers = ["เลขออเดอร์", "วันที่สั่ง", "ชื่อ", "อีเมล", "คอร์ส", "แพ็กเกจ", "ยอด (บาท)", "สถานะ", "ที่มา"]
+        headers = ["เลขออเดอร์", "วันที่สั่ง", "ชื่อ", "อีเมล", "คอร์ส / ไฟล์", "แพ็กเกจ", "ยอด (บาท)", "สถานะ", "ที่มา"]
         rows = [[o.pk, _fmt(o.created_at), o.user.full_name, o.user.email, o.title, o.package_label, float(o.amount), o.get_status_display(), o.get_source_display()] for o in qs]
         return "รายงานออเดอร์", headers, rows
     if export.kind == ReportExport.Kind.EXPIRING:

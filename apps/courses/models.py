@@ -134,7 +134,8 @@ class Bundle(SoftDeleteModel):
 
 
 class Product(SoftDeleteModel):
-    """สินค้าที่ขายผ่าน Shopee (ไฟล์ PDF / Flashcard / หนังสือ) — เว็บแสดงรายการแล้วลิงก์ออกไปซื้อ ไม่มีการชำระเงินในระบบ"""
+    """สินค้าหน้า /products/ — ไฟล์ PDF ที่มีไฟล์ฉบับเต็ม + ราคา ขายบนเว็บ (จ่ายแล้วดาวน์โหลดได้)
+    · Flashcard / หนังสือที่ต้องจัดส่ง ลิงก์ออกไปซื้อที่ Shopee"""
 
     class Kind(models.TextChoices):
         PDF = "pdf", "ไฟล์ PDF"
@@ -148,6 +149,11 @@ class Product(SoftDeleteModel):
     price = models.DecimalField("ราคา (บาท)", max_digits=9, decimal_places=2, null=True, blank=True)
     url = models.URLField("ลิงก์สินค้าใน Shopee", max_length=500, blank=True)
     sample_file = models.FileField("ไฟล์ตัวอย่าง (PDF)", upload_to="products/samples/", blank=True, validators=[FileExtensionValidator(["pdf"])])
+    # ไฟล์ที่ลูกค้าจ่ายเงินซื้อ — เก็บใน private storage ไม่มี URL สาธารณะ ดาวน์โหลดผ่าน view ที่ตรวจออเดอร์เท่านั้น
+    file = models.FileField(
+        "ไฟล์ฉบับเต็ม (ขายบนเว็บ)", upload_to="products/files/", storage=private_storage, blank=True,
+        validators=[FileExtensionValidator(["pdf"])],
+    )
     is_published = models.BooleanField("แสดงบนเว็บ", default=True)
     order = models.PositiveSmallIntegerField("ลำดับ", default=0)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -158,6 +164,11 @@ class Product(SoftDeleteModel):
 
     def __str__(self):
         return self.title
+
+    @property
+    def sells_on_site(self) -> bool:
+        """ขายและรับเงินบนเว็บได้: เป็นไฟล์ PDF ที่อัปโหลดไฟล์ฉบับเต็มและใส่ราคาแล้ว"""
+        return self.kind == self.Kind.PDF and bool(self.file) and self.price is not None
 
     def save(self, *args, **kwargs):
         # สินค้าใหม่ที่ไม่ได้ใส่ลำดับ ไปต่อท้ายรายการ

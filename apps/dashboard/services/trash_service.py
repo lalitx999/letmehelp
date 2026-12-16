@@ -49,6 +49,8 @@ def purge(kind: str, pk: int, request) -> str:
     obj = _get(kind, pk)
     if kind == "course" and (obj.enrollments.exists() or obj.orders.exists()):
         raise ActionError("ลบถาวรไม่ได้: คอร์สนี้ยังมีนักเรียน/ออเดอร์ผูกอยู่ (เก็บไว้ในถังขยะต่อไป)")
+    if kind == "product" and obj.orders.exists():
+        raise ActionError("ลบถาวรไม่ได้: สินค้านี้มีออเดอร์ผูกอยู่ (เก็บไว้ในถังขยะ คนที่ซื้อแล้วยังดาวน์โหลดได้)")
     if kind == "category" and Course.all_objects.filter(category=obj).exists():
         raise ActionError("ลบถาวรไม่ได้: ยังมีคอร์สในหมวดนี้ (รวมที่อยู่ในถังขยะ)")
     label = f"{LABELS[kind]}: {obj}"
@@ -56,5 +58,7 @@ def purge(kind: str, pk: int, request) -> str:
     if kind == "section":
         for att in __import__("apps.courses.models", fromlist=["LessonAttachment"]).LessonAttachment.objects.filter(lesson__section=obj):
             att.file.delete(save=False)
+    if kind == "product" and obj.file:
+        obj.file.delete(save=False)
     obj.delete()
     return f"ลบ{LABELS[kind]}ถาวรแล้ว"

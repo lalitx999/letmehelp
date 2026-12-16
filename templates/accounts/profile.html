@@ -27,6 +27,7 @@
       <div class="d-grid gap-3">
         <a href="{% url 'accounts:password_change' %}" class="surface tile hover-lift"><span class="icon-chip sm is-ink">{% icon "lock" %}</span><div><h3>เปลี่ยนรหัสผ่าน</h3><p>ตั้งรหัสใหม่ที่จำง่ายแต่เดายาก</p></div><span class="go">{% icon "arrow-right" %}</span></a>
         <a href="{% url 'learning:my_courses' %}" class="surface tile hover-lift"><span class="icon-chip sm is-red">{% icon "collection-play" %}</span><div><h3>คอร์สของฉัน</h3><p>เรียนต่อจากที่ค้างไว้</p></div><span class="go">{% icon "arrow-right" %}</span></a>
+        <a href="{% url 'payments:my_files' %}" class="surface tile hover-lift"><span class="icon-chip sm is-blue">{% icon "file-earmark-pdf" %}</span><div><h3>ไฟล์ของฉัน</h3><p>ดาวน์โหลดไฟล์ PDF ที่ซื้อแล้ว</p></div><span class="go">{% icon "arrow-right" %}</span></a>
         <a href="{% url 'learning:study' %}" class="surface tile hover-lift"><span class="icon-chip sm is-orange">{% icon "graph-up" %}</span><div><h3>สถิติการเรียน</h3><p>เวลาเรียนและวันต่อเนื่อง</p></div><span class="go">{% icon "arrow-right" %}</span></a>
         <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn btn-outline-dark w-100">{% icon "box-arrow-right" %} ออกจากระบบ</button></form>
       </div>

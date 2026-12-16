@@ -29,11 +29,11 @@ def notify_slip_submitted(slip_id: int):
 
     from apps.payments.models import PaymentSlip
 
-    slip = PaymentSlip.objects.select_related("order__user", "order__course", "order__bundle").get(pk=slip_id)
+    slip = PaymentSlip.objects.select_related("order__user", "order__course", "order__bundle", "order__product").get(pk=slip_id)
     order, user = slip.order, slip.order.user
     package = order.package_label or (f"{order.duration_days} วัน" if order.duration_days else "")
     result = {
-        PaymentSlip.Status.VERIFIED: "✅ ผ่านอัตโนมัติ — เปิดสิทธิ์เรียนแล้ว",
+        PaymentSlip.Status.VERIFIED: "✅ ผ่านอัตโนมัติ — " + ("เปิดให้ดาวน์โหลดแล้ว" if order.product_id else "เปิดสิทธิ์เรียนแล้ว"),
         PaymentSlip.Status.MANUAL_REVIEW: f"⚠️ รอแอดมินตรวจ — {slip.reason}",
         PaymentSlip.Status.REJECTED: f"❌ ไม่ผ่าน — {slip.reason}",
     }.get(slip.status, "⏳ กำลังตรวจสลิป")
@@ -62,7 +62,10 @@ def send_payment_success_email(order_id: int):
     from apps.enrollments.models import Enrollment
     from apps.payments.models import Order
 
-    order = Order.objects.select_related("user", "course", "bundle").get(pk=order_id)
+    order = Order.objects.select_related("user", "course", "bundle", "product").get(pk=order_id)
+    if order.product_id:
+        email_service.send_file_purchase(email=order.user.email, name=order.user.full_name, title=order.title)
+        return
     # แพ็กคู่: แจ้งวันหมดอายุที่ใกล้สุดในบรรดาคอร์สของแพ็ก
     expires = min(
         Enrollment.objects.filter(user_id=order.user_id, course__in=order.courses()).values_list("expires_at", flat=True),

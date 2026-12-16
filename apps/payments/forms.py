@@ -41,5 +41,12 @@ class ManualOrderForm(forms.Form):
 
 
 class RefundForm(forms.Form):
+    """ออเดอร์ไฟล์ PDF: ไม่มีช่องเพิกถอนสิทธิ์ — คืนเงินแล้วปิดดาวน์โหลดเสมอ"""
+
     revoke_access = forms.BooleanField(label="เพิกถอนสิทธิ์เรียนของคอร์สนี้ด้วย", required=False, initial=True, widget=forms.CheckboxInput(attrs={"class": "form-check-input"}))
     note = forms.CharField(label="เหตุผล/หมายเหตุ", required=False, max_length=300, widget=forms.TextInput(attrs={"class": "form-control"}))
+
+    def __init__(self, *args, order=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if order is not None and order.product_id:
+            del self.fields["revoke_access"]

@@ -285,7 +285,7 @@ def delete_bundle(bundle: Bundle, request):
     return "ย้ายแพ็กไปถังขยะแล้ว (คนที่ซื้อแล้วยังเรียนได้ตามปกติ)"
 
 
-# ---- สินค้า (ลิงก์ Shopee) --------------------------------------------------
+# ---- สินค้า (ไฟล์ PDF ขายบนเว็บ / ของจัดส่งลิงก์ Shopee) ---------------------
 def save_product(form, request):
     return _save_form(form, request, "Product")
 

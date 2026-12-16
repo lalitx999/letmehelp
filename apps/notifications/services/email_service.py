@@ -32,6 +32,22 @@ def send_payment_success(*, email: str, name: str, course_title: str, expires_at
     )
 
 
+def send_file_purchase(*, email: str, name: str, title: str):
+    """ซื้อไฟล์ PDF สำเร็จ: ส่งลิงก์หน้าไฟล์ของฉัน (ไม่แนบไฟล์ — ต้องเข้าสู่ระบบก่อนดาวน์โหลด)"""
+    send_mail(
+        subject=f"ชำระเงินสำเร็จ — {title}",
+        message=(
+            f"สวัสดีค่ะ/ครับ คุณ{name}\n\n"
+            f"ระบบยืนยันการชำระเงินไฟล์ \"{title}\" แล้ว\n"
+            f"ดาวน์โหลดได้ที่: {settings.SITE_URL}{reverse('payments:my_files')}\n"
+            f"(เข้าสู่ระบบด้วยอีเมล {email} · กลับมาดาวน์โหลดซ้ำได้)\n\n"
+            f"{settings.SITE_NAME} — มานี่เดี๋ยวพี่สอน"
+        ),
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[email],
+    )
+
+
 def set_password_link(user) -> str:
     from django.contrib.auth.tokens import default_token_generator
     from django.utils.encoding import force_bytes

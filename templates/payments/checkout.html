@@ -13,7 +13,7 @@
   <div class="stepper" id="stepper">
     <div class="s on" data-step="1"><span class="n">1</span>โอนเงิน</div><span class="bar"></span>
     <div class="s" data-step="2"><span class="n">2</span>ส่งสลิป</div><span class="bar"></span>
-    <div class="s" data-step="3"><span class="n">3</span>เปิดสิทธิ์เรียน</div>
+    <div class="s" data-step="3"><span class="n">3</span>{% if product %}ดาวน์โหลดไฟล์{% else %}เปิดสิทธิ์เรียน{% endif %}</div>
   </div>
 
   <div class="row g-4">
@@ -23,7 +23,7 @@
         <div class="fw-semibold fs-5 mb-3 lh-sm">{{ item_title }}</div>
         {% if bundle %}<ul class="bundle-inc small mb-3">{% for c in bundle_courses %}<li>{% icon "check2" %} {{ c.title }}</li>{% endfor %}</ul>{% endif %}
         <div class="d-flex justify-content-between small mb-2"><span class="text-secondary">{% icon "tags" %} แพ็กเกจ</span><span>{{ order.package_label }}</span></div>
-        <div class="d-flex justify-content-between small mb-2"><span class="text-secondary">{% icon "clock" %} อายุคอร์ส</span><span>{{ order.duration_days|package_days }}</span></div>
+        {% if not product %}<div class="d-flex justify-content-between small mb-2"><span class="text-secondary">{% icon "clock" %} อายุคอร์ส</span><span>{{ order.duration_days|package_days }}</span></div>{% endif %}
         {% if order.is_renewal and not bundle %}<div class="d-flex justify-content-between small mb-2"><span class="text-secondary">{% icon "arrow-repeat" %} ประเภท</span><span>ต่ออายุ</span></div>{% endif %}
         <hr>
         <div class="text-secondary small mb-1">ยอดชำระ</div><div class="sum-total">฿{{ order.amount|floatformat:"-2g" }}</div>
@@ -32,7 +32,9 @@
         {% if owned_enrollments %}<div class="state info mt-3 small">{% icon "info-circle" %}<div>{% for e in owned_enrollments %}คุณมี {{ e.course.title }} อยู่แล้ว (ถึง {{ e.expires_at|date:"j M Y" }}){% if not forloop.last %}, {% endif %}{% endfor %} — ซื้อแพ็กนี้จะต่ออายุให้อีก {{ order.duration_days|package_days }} นับต่อจากวันหมดอายุเดิม</div></div>{% endif %}
         <ul class="checklist mt-3 mb-0">
           <li>{% icon "check-circle-fill" %}ตรวจสลิปอัตโนมัติ</li>
-          <li>{% icon "check-circle-fill" %}เริ่มเรียนได้ทันที</li>
+          {% if product %}<li>{% icon "check-circle-fill" %}ดาวน์โหลดได้ทันที กลับมาโหลดซ้ำได้</li>
+          <li>{% icon "info-circle" %}ไฟล์ดิจิทัลดาวน์โหลดได้หลังจ่าย จึงไม่คืนเงิน (<a href="{% url 'core:terms' %}">ข้อกำหนด</a>)</li>
+          {% else %}<li>{% icon "check-circle-fill" %}เริ่มเรียนได้ทันที</li>{% endif %}
         </ul>
       </div>
     </div>
@@ -55,7 +57,9 @@
       <div class="surface p-4" id="pay-box"
            data-upload-url="{% url 'payments:upload_slip' order.pk %}"
            data-status-url="{% url 'payments:order_status' order.pk %}"
-           data-initial-status="{{ order.status }}">
+           data-initial-status="{{ order.status }}"
+           data-paid-text="{% if product %}กำลังพาไปหน้าไฟล์ของฉัน{% else %}กำลังพาไปหน้า Dashboard{% endif %}"
+           data-review-text="{% if product %}เมื่ออนุมัติจะดาวน์โหลดไฟล์ได้และแจ้งทางอีเมล{% else %}เมื่ออนุมัติจะเปิดสิทธิ์เรียนให้และแจ้งทางอีเมล{% endif %}">
         <h2 class="step-h"><span class="n">1</span> สแกน QR PromptPay แล้วโอนตามยอด</h2>
         {% if qr_svg %}
           <div class="qr-stage">

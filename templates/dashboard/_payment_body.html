@@ -2,7 +2,7 @@
 {# เนื้อหาออเดอร์ 1 รายการ: ใช้ทั้งในแผงด้านข้าง (หน้าการชำระเงิน) และหน้าเต็ม #}
 <div class="d-flex flex-wrap gap-2 mb-3">
   {% if o.status != 'paid' and o.status != 'cancelled' and o.status != 'refunded' %}
-    <button class="btn btn-dark btn-sm" data-post-url="{% url 'dashboard:order_mark_paid' o.pk %}" data-confirm="ทำเครื่องหมายว่าชำระแล้ว และเปิดสิทธิ์เรียนให้ {{ o.user.full_name }}?">{% icon "check2" %} ชำระแล้ว (เปิดสิทธิ์)</button>
+    <button class="btn btn-dark btn-sm" data-post-url="{% url 'dashboard:order_mark_paid' o.pk %}" data-confirm="ทำเครื่องหมายว่าชำระแล้ว และ{% if o.product_id %}เปิดให้ {{ o.user.full_name }} ดาวน์โหลด{% else %}เปิดสิทธิ์เรียนให้ {{ o.user.full_name }}{% endif %}?">{% icon "check2" %} ชำระแล้ว (เปิดสิทธิ์)</button>
     <button class="btn btn-outline-danger btn-sm" data-post-url="{% url 'dashboard:order_cancel' o.pk %}" data-confirm="ยกเลิกออเดอร์ #{{ o.pk }}?" data-danger>{% icon "x-circle" %} ยกเลิกออเดอร์</button>
   {% endif %}
   {% if o.status == 'paid' %}
@@ -13,7 +13,7 @@
 
 <dl class="detail-list mb-4">
   <dt>นักเรียน</dt><dd><button type="button" class="btn btn-link p-0 fw-medium" data-modal-url="{% url 'dashboard:student_manage' o.user.pk %}" data-modal-size="lg">{{ o.user.full_name }}</button><br><span class="small text-secondary">{{ o.user.email }} · {{ o.user.phone }}</span></dd>
-  <dt>คอร์ส</dt><dd>{{ o.title }}</dd>
+  <dt>{% if o.product_id %}ไฟล์{% else %}คอร์ส{% endif %}</dt><dd>{{ o.title }}</dd>
   <dt>แพ็กเกจ</dt><dd>{% if o.package_label %}{{ o.package_label }}{% else %}{{ o.duration_days|package_days }}{% endif %}{% if o.is_renewal %} · ต่ออายุ{% endif %}</dd>
   <dt>ยอดที่ต้องชำระ</dt><dd class="fw-medium">฿{{ o.amount|floatformat:"-2g" }}</dd>
   <dt>เวลา</dt><dd class="small">สร้าง {{ o.created_at|date:"j M Y H:i" }}{% if o.paid_at %}<br>ชำระ {{ o.paid_at|date:"j M Y H:i" }}{% endif %}<br>{{ o.get_source_display }}{% if o.created_by %} โดย {{ o.created_by.full_name }}{% endif %}</dd>
@@ -35,7 +35,7 @@
   </dl>
   {% if s.status != 'verified' and s.status != 'rejected' and o.status != 'paid' %}
   <div class="d-flex gap-2">
-    <button class="btn btn-success btn-sm" data-post-url="{% url 'dashboard:slip_decide' s.pk %}" data-payload='{"action":"approve"}' data-confirm="อนุมัติสลิปนี้และเปิดสิทธิ์เรียนให้ {{ o.user.full_name }}?">{% icon "check2" %} อนุมัติ</button>
+    <button class="btn btn-success btn-sm" data-post-url="{% url 'dashboard:slip_decide' s.pk %}" data-payload='{"action":"approve"}' data-confirm="อนุมัติสลิปนี้และ{% if o.product_id %}เปิดให้ {{ o.user.full_name }} ดาวน์โหลด{% else %}เปิดสิทธิ์เรียนให้ {{ o.user.full_name }}{% endif %}?">{% icon "check2" %} อนุมัติ</button>
     <button class="btn btn-outline-danger btn-sm js-reject" data-url="{% url 'dashboard:slip_decide' s.pk %}">{% icon "x-lg" %} ปฏิเสธ</button>
   </div>
   {% endif %}

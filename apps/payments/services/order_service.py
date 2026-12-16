@@ -59,6 +59,20 @@ def get_or_create_bundle_order(*, user, bundle) -> Order:
     )
 
 
+def get_or_create_product_order(*, user, product) -> Order:
+    """ออเดอร์ไฟล์ PDF: ใช้ซ้ำแบบเดียวกับออเดอร์คอร์ส (ซื้อแล้วไม่สร้างใหม่ — view พาไปหน้าไฟล์ของฉันก่อนถึงตรงนี้)"""
+    mine = Order.objects.filter(user=user, product=product)
+    in_review = mine.filter(status=Order.Status.REVIEWING).order_by("-created_at").first()
+    if in_review:
+        return in_review
+    order = mine.filter(status__in=[Order.Status.PENDING, Order.Status.REJECTED]).order_by("-created_at").first()
+    if order:
+        order.amount, order.status = product.price, Order.Status.PENDING
+        order.save(update_fields=["amount", "status"])
+        return order
+    return Order.objects.create(user=user, product=product, amount=product.price, package_label="ไฟล์ PDF")
+
+
 @transaction.atomic
 def submit_slip(*, order: Order, image) -> PaymentSlip:
     """บันทึกสลิป แล้วโยนงานตรวจเข้า Celery หลัง commit (ไม่ตรวจใน request)"""
@@ -73,8 +87,8 @@ def submit_slip(*, order: Order, image) -> PaymentSlip:
 
 @transaction.atomic
 def mark_paid(*, order_id: int, notify_admins: bool = True) -> Order:
-    """ยืนยันว่าชำระแล้ว + เปิดสิทธิ์เรียน — idempotent (เรียกซ้ำได้ไม่เปิดสิทธิ์ซ้ำ)"""
-    order = Order.objects.select_for_update().select_related("user", "course").get(pk=order_id)  # bundle (nullable) ใส่ select_related ไม่ได้กับ FOR UPDATE
+    """ยืนยันว่าชำระแล้ว + เปิดสิทธิ์เรียน/ดาวน์โหลด — idempotent (เรียกซ้ำได้ไม่เปิดสิทธิ์ซ้ำ)"""
+    order = Order.objects.select_for_update().select_related("user").get(pk=order_id)  # FK ที่ว่างได้ (course/bundle/product) ใส่ select_related กับ FOR UPDATE ไม่ได้
     if order.status == Order.Status.PAID:
         return order
     order.status = Order.Status.PAID
@@ -87,8 +101,9 @@ def mark_paid(*, order_id: int, notify_admins: bool = True) -> Order:
 
     transaction.on_commit(lambda: notify.send_payment_success_email.delay(order.pk))
     if notify_admins:
+        granted = "เปิดให้ดาวน์โหลดแล้ว" if order.product_id else "เปิดสิทธิ์เรียนแล้ว"
         transaction.on_commit(
-            lambda: notify.notify_admins.delay(f"✅ [ชำระแล้ว] ออเดอร์ #{order.pk}: {order.user.full_name} ซื้อ {order.title} ({order.amount:,.0f} บาท) — เปิดสิทธิ์เรียนแล้ว")
+            lambda: notify.notify_admins.delay(f"✅ [ชำระแล้ว] ออเดอร์ #{order.pk}: {order.user.full_name} ซื้อ {order.title} ({order.amount:,.0f} บาท) — {granted}")
         )
     return order
 
@@ -146,7 +161,7 @@ def mark_paid_manually(order: Order, request) -> str:
         raise ActionError("ออเดอร์ที่ยกเลิก/คืนเงินแล้ว ทำเครื่องหมายว่าชำระไม่ได้")
     mark_paid(order_id=order.pk)
     audit_service.log(request=request, action="approve", obj=order, label=f"ออเดอร์ #{order.pk}", changes={"manual": True})
-    return "ทำเครื่องหมายว่าชำระแล้วและเปิดสิทธิ์เรียนให้แล้ว"
+    return "ทำเครื่องหมายว่าชำระแล้วและ" + ("เปิดให้ดาวน์โหลดแล้ว" if order.product_id else "เปิดสิทธิ์เรียนให้แล้ว")
 
 
 def cancel_order(order: Order, request) -> str:
@@ -159,13 +174,16 @@ def cancel_order(order: Order, request) -> str:
 
 @transaction.atomic
 def refund_order(order: Order, request, *, revoke_access: bool, note: str = "") -> str:
-    """ทำเครื่องหมายคืนเงิน (การโอนเงินคืนทำนอกระบบ) และเลือกเพิกถอนสิทธิ์เรียนของคอร์สนั้นได้"""
+    """ทำเครื่องหมายคืนเงิน (การโอนเงินคืนทำนอกระบบ) และเลือกเพิกถอนสิทธิ์เรียนของคอร์สนั้นได้
+    ออเดอร์ไฟล์ PDF: สิทธิ์ดาวน์โหลดผูกกับสถานะ "ชำระแล้ว" คืนเงินแล้วจึงดาวน์โหลดไม่ได้อีกเสมอ"""
     if order.status != Order.Status.PAID:
         raise ActionError("คืนเงินได้เฉพาะออเดอร์ที่ชำระแล้ว")
     Order.objects.filter(pk=order.pk).update(status=Order.Status.REFUNDED, note=(note or order.note)[:300])
     if revoke_access:
         Enrollment.objects.filter(user_id=order.user_id, course__in=order.courses()).update(status=Enrollment.Status.CANCELLED)
     audit_service.log(request=request, action="refund", obj=order, label=f"ออเดอร์ #{order.pk}", changes={"revoke_access": revoke_access, "note": note})
+    if order.product_id:
+        return "บันทึกการคืนเงินแล้ว และปิดการดาวน์โหลดไฟล์แล้ว"
     return "บันทึกการคืนเงินแล้ว" + (" และเพิกถอนสิทธิ์เรียนแล้ว" if revoke_access else "")
 
 
